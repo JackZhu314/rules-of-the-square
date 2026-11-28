@@ -144,6 +144,9 @@ html.leaving body{opacity:0;transition:opacity .35s var(--ease)}
   #menu.open nav a:nth-child(2){transition-delay:.06s}
   #menu.open nav a:nth-child(3){transition-delay:.12s}
   #menu nav a.here{text-decoration-thickness:1.5px;text-underline-offset:10px}
+  /* the links are trimmed to cap height; Safari clips an animating element to that box, which cut off
+     the tail of the p. Extra room below (and for the italic overhang), cancelled by negative margins */
+  #menu nav a{padding:0 8px 16px 0;margin:0 -8px -16px 0}
   #menu .mfwrap{position:absolute;left:0;right:0;bottom:env(safe-area-inset-bottom)}
   #menu .mf{padding:0 24px 24px}
   #menu .mf .foot{font-size:12px}
