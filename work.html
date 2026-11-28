@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Rules of the Square</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chiron+Sung+HK&family=Old+Standard+TT&family=Source+Serif+4:opsz,wght@8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css?v=6">
+<style>
+/* Figma frames "Niu Beer Spring Festival" … "꼴꼴꼴한글디자인" (1440 × 811) */
+#canvas{height:899px}
+#art{left:120px;top:179px;width:384px}
+#art img{width:100%;height:100%;object-fit:cover}
+
+#title{left:600px;top:180px;width:573px;font-family:var(--dy);font-size:48px;line-height:48px}
+#title.two{line-height:57.6px}
+.row{left:600px;font-family:var(--src);font-size:20px;white-space:nowrap}
+.row.maker{line-height:26px}
+#chat{left:600px;font-family:var(--src);font-size:20px;line-height:28.4px}
+
+#close{left:1293px;top:171px;width:35px;height:36px;cursor:pointer}
+#close svg{position:absolute;left:8px;top:8px;overflow:visible}
+#close line{stroke:#000;stroke-width:2;stroke-dasharray:27;stroke-dashoffset:27;transition:stroke-dashoffset .6s var(--ease)}
+#close.in line{stroke-dashoffset:0}
+#close.in line + line{transition-delay:.15s}
+#close:hover svg{transform:rotate(90deg)}
+#close svg{transition:transform .6s var(--ease)}
+
+/* ---------- phone (Figma "Web Mobile" work pages, 393 wide) ---------- */
+#m{--fg:63px;padding-top:136px}
+#m-close{right:12px;top:84px;width:40px;height:40px;cursor:pointer}
+#m-close svg{position:absolute;right:12px;top:12px;overflow:visible}
+#m-close line{stroke:#000;stroke-width:2;stroke-dasharray:27;stroke-dashoffset:27;transition:stroke-dashoffset .6s var(--ease)}
+#m-close.in line{stroke-dashoffset:0}
+#m-close.in line + line{transition-delay:.15s}
+#m-art{margin-left:24px;width:345px}
+#m-art img{width:100%;height:100%;object-fit:cover}
+#m-title{margin:36px 0 0 24px;width:344px;font-family:var(--dy);font-size:28.8px;line-height:28.8px}
+#m-title.two{line-height:34.56px}
+#m-rows{position:relative;margin:32px 0 0 24px;height:144.2px}
+#m-rows .row{left:0;font-size:16px}
+#m-rows .row.maker{line-height:20.8px}
+#m-chat{margin:44px 0 0 24px;width:345px;font-family:var(--src);font-size:16px;line-height:22.7px}
+</style>
+</head>
+<body>
+<script src="common.js?v=8"></script>
+
+<main id="canvas" class="canvas">
+  <div id="art" class="abs rv"><img alt=""></div>
+  <h1 id="title" class="abs rv"></h1>
+  <div id="rows"></div>
+  <p id="chat" class="abs rv"></p>
+  <a id="close" class="abs" href="archive.html" aria-label="Close">
+    <svg width="19" height="20" viewBox="0 0 19 20"><line x1="0" y1="20" x2="19" y2="1"/><line x1="19" y1="19" x2="0" y2="0"/></svg>
+  </a>
+</main>
+
+<main id="m" class="mcanvas">
+  <a id="m-close" class="abs" href="archive.html" aria-label="Close">
+    <svg width="14.25" height="15" viewBox="0 0 19 20"><line x1="0" y1="20" x2="19" y2="1"/><line x1="19" y1="19" x2="0" y2="0"/></svg>
+  </a>
+  <div id="m-art" class="rv"><img alt=""></div>
+  <h1 id="m-title" class="t rv"></h1>
+  <div id="m-rows"></div>
+  <p id="m-chat" class="rv"></p>
+</main>
+
+<script>
+(() => {
+const { WORKS, cjk, wait, reduce } = SQ;
+const slug = new URLSearchParams(location.search).get('w');
+const w = WORKS.find(x => x.slug === slug) || WORKS[0];
+const $ = s => document.querySelector(s);
+document.title = `${w.title.replace('<br>', ' ')} — Rules of the Square`;
+
+/* fill the page */
+$('#art').style.height = w.h + 'px';
+const img = $('#art img'); img.src = `assets/works/${w.img}`; img.alt = w.title.replace('<br>', ' ');
+$('#title').innerHTML = w.title; $('#title').classList.toggle('two', !!w.two);
+// maker line sits untrimmed at m; the next four lines are cap-trimmed, 38.5px apart
+const rows = [['maker', w.maker, 0], ['date', w.date, 51.5], ['place', w.place, 90], ['medium', w.medium, 128.5], ['lang', w.lang, 167]];
+$('#rows').innerHTML = rows.map(([k, v, dy], i) =>
+  `<p class="abs row rv ${k}${k === 'maker' ? '' : ' t'}" style="top:${w.m + dy}px;--d:${(.12 + i * .07).toFixed(2)}s">${cjk(v)}</p>`).join('');
+const chat = $('#chat'); chat.innerHTML = cjk(w.text);
+/* phone copy of the same page */
+$('#m-art').style.height = (w.h * 345 / 384).toFixed(1) + 'px';
+const mimg = $('#m-art img'); mimg.src = img.src; mimg.alt = img.alt;
+$('#m-title').innerHTML = w.title; $('#m-title').classList.toggle('two', !!w.two);
+$('#m-rows').innerHTML = rows.map(([k, v, dy], i) =>
+  `<p class="abs row rv ${k}${k === 'maker' ? '' : ' t'}" style="top:${(dy * .8).toFixed(1)}px;--d:${(.12 + i * .07).toFixed(2)}s">${cjk(v)}</p>`).join('');
+const mchat = $('#m-chat'); mchat.innerHTML = cjk(w.text); mchat.style.setProperty('--d', '.5s');
+chat.style.top = w.c[0] + 'px'; chat.style.width = w.c[1] + 'px'; chat.style.setProperty('--d', '.5s');
+
+/* × goes back to the page the work was opened from (Index, Map or Home), at the same scroll */
+const ret = JSON.parse(sessionStorage.getItem('ret') || 'null') || { url: 'archive.html', y: 0 };
+const closes = [$('#close'), $('#m-close')];
+closes.forEach(c => { c.href = ret.url; c.addEventListener('click', () => sessionStorage.setItem('restore', JSON.stringify(ret))); });
+addEventListener('keydown', e => { if (e.key === 'Escape') closes[SQ.PHONE.matches ? 1 : 0].click(); });
+
+/* intro: the image and the text fade in together (details and paragraph a beat behind), then the × draws */
+const all = () => { document.querySelectorAll('.rv').forEach(e => e.classList.add('in')); closes.forEach(c => c.classList.add('in')); };
+if (reduce) return all();
+(async () => {
+  await new Promise(r => img.complete ? r() : (img.onload = img.onerror = r));
+  await document.fonts.ready;
+  await wait(120);
+  ['#art', '#title', '#m-art', '#m-title'].forEach(s => $(s).classList.add('in'));
+  document.querySelectorAll('.row').forEach(e => e.classList.add('in'));
+  chat.classList.add('in'); mchat.classList.add('in');
+  await wait(700);
+  closes.forEach(c => c.classList.add('in'));
+})();
+})();
+</script>
+</body>
+</html>

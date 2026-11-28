@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Exhibition Map — Rules of the Square</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chiron+Sung+HK&family=Old+Standard+TT&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css?v=6">
+<style>
+/* Figma frame "Map" (1440 × 1319) */
+#canvas{height:1319px}
+#plan,#m-plan{position:absolute;left:0;top:0;overflow:visible}
+.plan .wall{fill:none;stroke:var(--ink);stroke-width:1;stroke-dasharray:1 1;stroke-dashoffset:1}
+.plan.drawn .wall{stroke-dashoffset:0;transition:stroke-dashoffset 1s var(--ease)}
+.plan .arrow{fill:none;stroke:var(--ink);stroke-width:1}
+.late{opacity:0;filter:blur(4px);transition:opacity .9s var(--ease),filter .9s var(--ease)}
+.late.in{opacity:1;filter:none}
+.plan-sq{z-index:2;opacity:0;transform:scale(.4);transition:opacity .45s var(--ease),transform .45s var(--ease)}
+.plan-sq.on{opacity:1;transform:none}
+.plan-sq.move{transition:transform .95s var(--ease),opacity .35s var(--ease)}
+.num{font-family:var(--dy);font-size:20px;line-height:23.39px;white-space:nowrap}
+#gift{left:1176px;top:395px;width:47px;text-align:center;font-family:var(--serif);font-size:20px;line-height:25px}
+
+#m-plan .wall,#m-plan .arrow{vector-effect:non-scaling-stroke}
+#m{--fg:87px;padding-top:1130px}
+/* phone numbers: centred on the digit's ink (Figma render bounds), trimmed to cap height and baseline,
+   so the gaps to the wall above and below match */
+#m .num{font-size:18px;line-height:normal;transform:translate(-50%,-50%)}
+#m .num,#m .num a{text-box:trim-both cap alphabetic;text-box-trim:trim-both;text-box-edge:cap alphabetic}
+/* plan numbers open their work; the tap target reaches past the digit */
+.num a{position:relative;display:block;transition:opacity .4s var(--ease)}
+.num a::before{content:'';position:absolute;inset:-8px -16px}
+.num a:hover{opacity:.45}
+#m-gift{left:131px;top:963px;width:36px;text-align:center;font-family:var(--serif);font-size:15px;line-height:18.75px}
+#m-title{left:24px;top:105px;white-space:nowrap;font-family:var(--dy);font-size:28.8px;line-height:28.8px}
+#m .plan-sq{width:12px;height:12px}
+#m-lists{display:flex;flex-direction:column;gap:56px;padding:0 24px}
+#m-lists .row{display:flex;gap:32px;align-items:flex-start}
+#m-lists .row.solo{padding-left:110px}
+#m-lists .mark{position:relative;top:0;flex:none;width:130px;height:130px;zoom:.6}
+#m .wlist{position:static;gap:24px}
+#m .wlist .n{font-size:18px}
+#m .wlist .name{font-size:16px}
+#m .wlist a,#m .wlist div{gap:10px}
+#map-title{left:120px;top:660px;font-family:var(--dy);font-size:48px;line-height:48px}
+.mark{width:130px;height:130px;top:655px}
+.wlist{top:840px;gap:32px}
+.wlist a,.wlist div{display:flex;flex-direction:column;gap:12px}
+.wlist .n{font-family:var(--dy);font-size:24px;line-height:normal}
+.wlist .name{white-space:nowrap}
+</style>
+</head>
+<body>
+<script src="common.js?v=8"></script>
+
+<main id="canvas" class="canvas">
+  <svg id="plan" class="plan" width="1440" height="600" viewBox="0 0 1440 600">
+    <!-- walls, each drawn outward from a corner square; gaps are the entrance (left) and exit (top right) -->
+    <path class="wall" pathLength="1" d="M120 180 V225.21"/>
+    <path class="wall" pathLength="1" d="M120 180 H1197"/>
+    <path class="wall" pathLength="1" d="M120 540 V307.01"/>
+    <path class="wall" pathLength="1" d="M120 540 H1320"/>
+    <path class="wall" pathLength="1" d="M1320 540 V180"/>
+    <path class="wall" pathLength="1" d="M1320 180 H1278.76"/>
+    <path class="wall" pathLength="1" d="M300 180 V307"/>
+    <path class="wall" pathLength="1" d="M840 180 V433.47"/>
+    <path class="wall" pathLength="1" d="M540 540 V307"/>
+    <path class="wall" pathLength="1" d="M1080 540 V300"/>
+    <!-- way in ↘ and way out ↗ -->
+    <g class="arrow late">
+      <path d="M109.57 250.91 L130 270.5 M109.57 270.91 H131 M130.57 250.91 V270.91"/>
+      <path d="M1227.4 193 L1247 173.5 M1247.5 173 V194 M1227 173 H1248"/>
+    </g>
+  </svg>
+
+  <div id="nums">
+    <p class="num abs late" style="left:269px;top:248.9px">0</p>
+    <p class="num abs late" style="left:306px;top:504px">1</p>
+    <p class="num abs late" style="left:507px;top:419px">2</p>
+    <p class="num abs late" style="left:316.07px;top:248.9px">3</p>
+    <p class="num abs late" style="left:432px;top:197px">4</p>
+    <p class="num abs late" style="left:807px;top:292px">5</p>
+    <p class="num abs late" style="left:558.19px;top:418.89px">6</p>
+    <p class="num abs late" style="left:660.03px;top:504.28px">7</p>
+    <p class="num abs late" style="left:1048px;top:411.99px">8</p>
+    <p class="num abs late" style="left:857.62px;top:292.13px">9</p>
+    <p class="num abs late" style="left:944.37px;top:197.68px">10</p>
+  </div>
+  <p id="gift" class="abs late">Gift<br>Store</p>
+
+  <h1 id="map-title" class="abs t rv">Exhibition<br>Map</h1>
+  <div class="mark abs" style="left:536px" data-ch="规"></div>
+  <div class="mark abs" style="left:835px" data-ch="破"></div>
+  <div class="mark abs" style="left:1135px" data-ch="外"></div>
+
+  <div class="wlist abs rv" style="left:120px">
+    <a href="index.html#statement"><p class="n t">0</p><p class="name body t">Curation Statement</p></a>
+  </div>
+  <div class="wlist abs rv" id="col-0" style="left:536px;--d:.1s"></div>
+  <div class="wlist abs rv" id="col-1" style="left:835px;--d:.2s"></div>
+  <div class="wlist abs rv" id="col-2" style="left:1135px;--d:.3s"></div>
+</main>
+
+<main id="m" class="mcanvas">
+  <!-- the plan turned upright: entrance at the top, exit at the bottom right -->
+  <svg id="m-plan" class="plan" width="393" height="1110" viewBox="0 0 393 1110">
+    <g transform="translate(463.9 81.5) scale(.75) rotate(90)">
+      <path class="wall" pathLength="1" d="M120 180 V225.21"/>
+      <path class="wall" pathLength="1" d="M120 180 H1197"/>
+      <path class="wall" pathLength="1" d="M120 540 V307.01"/>
+      <path class="wall" pathLength="1" d="M120 540 H1320"/>
+      <path class="wall" pathLength="1" d="M1320 540 V180"/>
+      <path class="wall" pathLength="1" d="M1320 180 H1278.76"/>
+      <path class="wall" pathLength="1" d="M300 180 V307"/>
+      <path class="wall" pathLength="1" d="M840 180 V433.47"/>
+      <path class="wall" pathLength="1" d="M540 540 V307"/>
+      <path class="wall" pathLength="1" d="M1080 540 V300"/>
+      <g class="arrow late">
+        <path d="M109.57 250.91 L130 270.5 M109.57 270.91 H131 M130.57 250.91 V270.91"/>
+        <path d="M1227.4 193 L1247 173.5 M1247.5 173 V194 M1227 173 H1248"/>
+      </g>
+    </g>
+  </svg>
+  <div id="m-nums">
+    <p class="num abs late" style="left:267.66px;top:288.02px">0</p>
+    <p class="num abs late" style="left:75.12px;top:315.4px">1</p>
+    <p class="num abs late" style="left:139.52px;top:468.1px">2</p>
+    <p class="num abs late" style="left:267.36px;top:324.94px">3</p>
+    <p class="num abs late" style="left:306.43px;top:409.63px">4</p>
+    <p class="num abs late" style="left:234.63px;top:693.06px">5</p>
+    <p class="num abs late" style="left:139.66px;top:504.93px">6</p>
+    <p class="num abs late" style="left:76.5px;top:580.87px">7</p>
+    <p class="num abs late" style="left:144.41px;top:871.72px">8</p>
+    <p class="num abs late" style="left:234.84px;top:729.93px">9</p>
+    <p class="num abs late" style="left:305.74px;top:799.62px">10</p>
+  </div>
+  <p id="m-gift" class="abs late">Gift<br>Store</p>
+  <h1 id="m-title" class="abs t rv">Exhibition Map</h1>
+  <div id="m-lists">
+    <div class="row solo"><div class="wlist rv"><a href="index.html#statement"><p class="n t">0</p><p class="name body t">Curation Statement</p></a></div></div>
+    <div class="row"><div class="mark" data-ch="规"></div><div class="wlist rv" id="mcol-0" style="--d:.1s"></div></div>
+    <div class="row"><div class="mark" data-ch="破"></div><div class="wlist rv" id="mcol-1" style="--d:.2s"></div></div>
+    <div class="row"><div class="mark" data-ch="外"></div><div class="wlist rv" id="mcol-2" style="--d:.3s"></div></div>
+  </div>
+</main>
+
+<script>
+(() => {
+const { WORKS, cjk, wait, reduce, buildMark, playMark, showMark, takeRestore, restoreTo, PHONE, scrollPage, onMode } = SQ;
+const $ = s => document.querySelector(s);
+
+/* list of works under 规 / 破 / 外 (desktop columns and the phone rows) */
+const NAMES = { 'niu-beer': 'Niu Beer<br>Spring Festival', 'lunch-combo': 'Lunch Combo in<br>Year of the Boar', 'everyone-is-a-master': '全員巨匠!<br>(Everyone is a master!)' };
+WORKS.forEach(w => ['col', 'mcol'].forEach(c => $(`#${c}-${w.part}`).insertAdjacentHTML('beforeend',
+  `<a href="work.html?w=${w.slug}"><p class="n t">${w.n}</p><p class="name body t">${cjk(NAMES[w.slug] || w.title)}</p></a>`)));
+
+/* one plan per layout: its canvas, corner squares (top-left of each 16px / 12px square) and parts */
+const SQS = [[112, 172], [292, 172], [832, 172], [1312, 172], [1312, 532], [1072, 532], [532, 532], [112, 532]];
+// phone: the desktop plan turned 90° clockwise and scaled .75 (same transform as #m-plan)
+const toPhone = ([x, y]) => [463.9 - .75 * (y + 8) - 6, 81.5 + .75 * (x + 8) - 6];
+/* each number on the plan opens its work (0 = the curation statement) */
+document.querySelectorAll('.num').forEach(p => {
+  const n = +p.textContent, w = WORKS.find(w => w.n === n);
+  const href = n === 0 ? 'index.html#statement' : `work.html?w=${w.slug}`;
+  p.innerHTML = `<a href="${href}" aria-label="${n === 0 ? 'Curation Statement' : w.title.replace('<br>', ' ')}">${n}</a>`;
+});
+
+const views = [
+  { canvas: $('#canvas'), plan: $('#plan'), sqs: SQS, title: $('#map-title') },
+  { canvas: $('#m'), plan: $('#m-plan'), sqs: SQS.map(toPhone), title: $('#m-title') },
+];
+views.forEach(v => {
+  v.marks = [...v.canvas.querySelectorAll('.mark')];
+  v.marks.forEach(m => buildMark(m, m.dataset.ch));
+  v.els = v.sqs.map(([x, y]) => {
+    const d = document.createElement('div');
+    d.className = 'sq plan-sq'; d.style.left = x + 'px'; d.style.top = y + 'px';
+    v.canvas.appendChild(d); return d;
+  });
+  v.lates = v.canvas.querySelectorAll('.late');
+  v.lists = v.canvas.querySelectorAll('.wlist');
+});
+
+const showAll = v => {
+  v.els.forEach(d => { d.classList.add('on'); d.classList.remove('move'); d.style.transform = ''; d.style.opacity = ''; });
+  v.plan.classList.add('drawn');
+  v.canvas.querySelectorAll('.late, .rv').forEach(e => e.classList.add('in'));
+  v.marks.forEach(showMark);
+};
+
+async function play(v) {
+  const [first, ...rest] = v.els;
+  const [fx, fy] = v.sqs[0];
+  // the rest wait, stacked on the first square
+  rest.forEach((d, i) => { const [x, y] = v.sqs[i + 1]; d.style.transform = `translate(${fx - x}px, ${fy - y}px)`; });
+  await wait(250);
+  // 1 — the first square appears on its own (on phones the title, now above the plan, fades in with it)
+  first.classList.add('on');
+  if (v === views[1]) v.title.classList.add('in');
+  await wait(600);
+  // 2 — every other square travels out to its corner
+  rest.forEach(d => { d.classList.add('move'); d.style.opacity = 1; });
+  requestAnimationFrame(() => requestAnimationFrame(() => rest.forEach(d => d.style.transform = 'translate(0,0)')));
+  await wait(1000);
+  rest.forEach(d => { d.classList.remove('move'); d.classList.add('on'); d.style.opacity = ''; });
+  // 3 — the walls draw out of the squares and join up
+  v.plan.classList.add('drawn');
+  await wait(1050);
+  // 4 — arrows, numbers and the gift store, all at once
+  v.lates.forEach(e => e.classList.add('in'));
+  await wait(650);
+  // 5 — the title, the 规 破 外 marks and the lists
+  v.title.classList.add('in');
+  v.marks.forEach(playMark);
+  await wait(400);
+  v.lists.forEach(e => e.classList.add('in'));
+  v.canvas.querySelectorAll('.rv').forEach(e => e.classList.add('in'));
+}
+
+const active = () => views[PHONE.matches ? 1 : 0];
+const back = takeRestore();
+if (back !== null) { views.forEach(showAll); restoreTo(back); }
+else if (reduce) views.forEach(showAll);
+else {
+  history.scrollRestoration = 'manual'; scrollPage(0);
+  views.filter(v => v !== active()).forEach(showAll);
+  document.fonts.ready.then(() => play(active()));
+}
+// resizing across the phone breakpoint: show the other layout finished
+onMode(() => views.forEach(showAll));
+})();
+</script>
+</body>
+</html>

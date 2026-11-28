@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Rules of the Square — East Asian Graphics Archive</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chiron+Sung+HK&family=Old+Standard+TT&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css?v=6">
+<style>
+/* ---------- canvas: the 1440 × 2704 Figma "Main" frame ---------- */
+#canvas{height:2704px}
+
+/* ---------- hero ---------- */
+/* date, address, index link: −2% tracking, centred on the page (Figma: centre x = 720) */
+.centre{left:0;width:1440px;text-align:center;letter-spacing:-.02em}
+#date{top:200px}
+#wordmark{left:192px;top:288px;width:1056px;height:264px}
+.wm-sq{position:absolute;background:#000;opacity:0}
+.wm-sq.in{opacity:1}
+#wm-a{left:380.05px;top:289.51px;width:24.87px;height:25.16px}
+#wm-b{left:1223.13px;top:513.45px;width:24.87px;height:25.17px}
+#address{top:623px}
+#address.in:hover,#m-address.in:hover{opacity:.45;transition:opacity .4s var(--ease)}
+#arrow{left:698.59px;top:720.59px;width:47.41px;height:25.83px;cursor:pointer}
+#arrow img{width:100%;height:100%;animation:bob 2.4s var(--ease) infinite alternate}
+@keyframes bob{to{transform:translateY(8px)}}
+.fadein{opacity:0;filter:blur(6px);transition:opacity 1s var(--ease),filter 1s var(--ease),transform 1s var(--ease);transform:translateY(10px)}
+#wordmark.fadein{transition-duration:.75s}
+.fadein.in{opacity:1;filter:none;transform:none}
+#wordmark.fadein{transform:none}
+
+/* intro layer */
+#intro{position:absolute;left:0;top:0;width:1440px;height:815px;pointer-events:none;z-index:5}
+.intro svg{position:absolute;left:0;top:0;overflow:visible}
+.intro .sq{will-change:transform;left:0;top:0;z-index:2}
+.intro .flash{position:absolute;object-fit:contain;visibility:hidden}
+
+/* ---------- object grid ---------- */
+.grid .obj{position:absolute;overflow:hidden;opacity:0;cursor:pointer;
+  transition:left .6s var(--ease),top .6s var(--ease),width .6s var(--ease),height .6s var(--ease),opacity .9s var(--ease)}
+.grid .obj img{width:100%;height:100%;object-fit:cover}
+.grid .obj.on{opacity:1}
+.grid .obj.big{z-index:2}
+.grid .sq{z-index:3;opacity:0;transition:opacity .35s var(--ease)}
+.grid .sq.on{opacity:1}
+.grid .sq.on.hide{opacity:0}
+.grid .sq.move{transition:transform .95s var(--ease),opacity .35s var(--ease)}
+.grid .sq.slide{transition:transform .6s var(--ease),opacity .35s var(--ease)}
+#lede{left:944px;top:901px;width:436px}
+#caption{left:944px;top:1341px;width:436px}
+.caption{opacity:0;transform:translateY(6px);transition:opacity .38s var(--ease),transform .38s var(--ease)}
+.caption.in{opacity:1;transform:none}
+.caption.out-fast{transition-duration:.2s}   /* quick exit, gentler entrance */
+/* "Hover over an image" hint — Figma group 142:2752; arrow tip sits on the paragraph's left edge */
+#hint{position:absolute;left:0;top:0;width:1440px;height:0;transition:opacity .9s var(--ease) var(--d,0s),transform .9s var(--ease) var(--d,0s),filter .9s var(--ease) var(--d,0s)}
+.hint.ready{transition:opacity .38s var(--ease)}
+.hint.ready.off{transition-duration:.2s}
+.hint.rv.in.off{opacity:0}
+#hint p{position:absolute;left:965px;top:1366px;font-family:"Chiron Sung HK",var(--serif);font-size:20px;line-height:normal;white-space:nowrap}
+#hint .arrow{left:946px;top:1366px}
+.hint .arrow{position:absolute;width:7.367px;height:13px;display:flex;align-items:center;justify-content:center}
+.hint .arrow span{flex:none;position:relative;width:13px;height:7.367px;transform:rotate(-90deg) scaleY(-1)}
+.hint .arrow img{position:absolute;left:-1.414px;top:-.443px;width:14.414px;height:9.224px;max-width:none}
+
+/* ---------- three parts ---------- */
+#parts-intro{left:124px;top:1516px;width:720px}
+.part .sq{transition:transform .8s var(--ease),opacity .35s var(--ease);opacity:0}
+.part .sq.on{opacity:1}
+.part .char{font-family:var(--dy);font-size:128px;line-height:normal;white-space:nowrap;
+  opacity:0;transform:scale(.6);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.part .char.in{opacity:1;transform:none}
+.blurb{display:flex;flex-direction:column;gap:24px;top:2100px}
+.blurb .h{font-family:var(--dy);font-size:24px;line-height:normal;-webkit-text-stroke:.4px #000;paint-order:stroke fill}
+/* numbered works under each part (Figma frames 9 / 10 / 11): number column 33px, rows 20px apart */
+.wlist{top:2307px;gap:20px}
+.wlist a{display:flex;align-items:flex-start}
+.wlist .n{flex:none;width:33px;font-family:var(--dy);font-size:20px;line-height:normal;letter-spacing:0}
+.wlist .name{white-space:nowrap}
+
+#more-row{top:2563px}
+/* ======================================================
+   PHONE  (Figma "Web Mobile" › Home, 393 wide)
+   ====================================================== */
+#m{--fg:84px}
+#m-hero{position:relative;height:calc(100vh / var(--ms));height:calc((100svh - env(safe-area-inset-top)) / var(--ms));min-height:560px}
+#m-hg{position:absolute;left:0;width:393px;top:calc(47.5% - 86.3px);height:172.6px}
+#m-date,#m-address{position:absolute;left:0;width:393px;text-align:center;font-size:16px;letter-spacing:-.02em}
+#m-date{top:0}
+#m-address{top:161.3px;display:block}
+#m-wm{position:absolute;left:24px;top:43px;width:345px;height:86.25px}
+#m-wordmark{width:100%;height:100%}
+#m-wm .wm-sq{position:absolute}
+#m-wm .m-a{left:17.808%;top:.572%;width:2.355%;height:9.53%}
+#m-wm .m-b{left:97.645%;top:85.4%;width:2.355%;height:9.534%}
+#m-arrow{position:absolute;left:178.72px;bottom:65px;width:35.56px;height:19.37px}
+#m-arrow img{width:100%;height:100%;animation:bob 2.4s var(--ease) infinite alternate}
+#m-intro{position:absolute;left:0;top:0;width:393px;height:100%;pointer-events:none;z-index:5}
+
+#m-lede{margin:48px 24px 0;font-size:16px}
+/* grid lines 83.25 apart, so the outer squares' edges sit exactly on the 24px margins */
+#m-grid{position:relative;margin:56px 0 0 30px;width:333px;height:499.5px}
+#m-capbox{position:relative;margin:36px 24px 0;height:105px}
+#m-caption{position:absolute;left:0;top:0;width:345px;font-size:16px}
+#m-hint{position:absolute;left:0;top:0;width:200px;height:12px}
+/* the arrow points up at the grid (Figma: Group 47, 11.36 × 6.55) */
+#m-hint svg{position:absolute;left:-2px;top:1.3px;overflow:visible}
+#m-hint p{position:absolute;left:15.55px;top:0;font-family:"Chiron Sung HK",var(--serif);font-size:16px;line-height:normal;white-space:nowrap}
+#m-parts-intro .tight{letter-spacing:-.02em}   /* −2% on the last sentences, so the paragraph ends without a widow */
+#m-parts-intro{margin:0 24px;font-size:16px}
+.m-part{margin:95px 24px 0}
+.m-part + .m-part{margin-top:88px}
+.m-part .mark{position:relative;width:130px;height:130px}
+.m-part .h{margin-top:32px;font-family:var(--dy);font-size:20px;line-height:normal;-webkit-text-stroke:.33px #000;paint-order:stroke fill}
+.m-part .d{margin-top:20px;font-size:16px}
+#m .wlist{margin-top:28px;gap:16px;font-size:16px}
+#m .wlist a{display:flex;align-items:flex-start}
+#m .wlist .n{flex:none;width:26.4px;font-family:var(--dy);font-size:16px;line-height:normal}
+#m .more-row{margin-top:99px}
+</style>
+</head>
+<body>
+
+<script src="common.js?v=8"></script>
+
+<main id="canvas" class="canvas">
+  <span id="top" class="abs" style="top:0"></span>
+
+  <!-- ===== hero ===== -->
+  <p id="date" class="abs dy t fadein centre">March 12th — May 15th</p>
+  <img id="wordmark" class="abs fadein" src="assets/wordmark-letters.svg" alt="方 · Rules of the Square." width="1056" height="264">
+  <i id="wm-a" class="wm-sq"></i><i id="wm-b" class="wm-sq"></i>
+  <a id="address" class="abs dy t fadein centre" href="https://www.google.com/maps/search/?api=1&amp;query=97+Kenmare+Street%2C+New+York%2C+NY+10012" target="_blank" rel="noopener">97 Kenmare Street, Soho, New York</a>
+  <span id="address-anchor" class="abs" style="top:520px"></span>
+  <a id="arrow" class="abs fadein" href="#grid-anchor" aria-label="Scroll down"><img src="assets/arrow-down.svg" alt=""></a>
+
+  <div id="intro" class="intro" aria-hidden="true">
+    <svg width="1440" height="815" viewBox="0 0 1440 815">
+      <g stroke="#000" stroke-width="1" fill="none">
+        <line class="ln-d"/>
+        <line class="ln-trh"/><line class="ln-trv"/>
+        <line class="ln-blh"/><line class="ln-blv"/>
+      </g>
+    </svg>
+    <img id="flash" class="flash" alt="">
+  </div>
+
+  <!-- ===== object grid (frame 00 → 1–8) ===== -->
+  <span id="grid-anchor" class="abs" style="top:800px"></span>
+  <section id="grid" class="grid"></section>
+  <p id="lede" class="abs body t rv">Every Chinese character is written to fit an invisible square. Children learn it on the <span class="cjk">米字格</span> practice grid, printers carved it into blocks of movable type, and emperors pressed it into seals of jade. In China the square has long stood for order: the shape of fields, the plan of the city, the measure of an upright person. Rules of the Square gathers ten contemporary graphic works from the East Asian Graphics Archive to ask what that order means for designers today.</p>
+  <p id="caption" class="abs body t caption" aria-live="polite"></p>
+  <div id="hint" class="rv hint"><span class="arrow"><span><img src="assets/hint-arrow.svg" alt=""></span></span><p class="t">Hover over an image</p></div>
+
+  <!-- ===== three parts ===== -->
+  <span id="parts" class="abs" style="top:1460px"></span>
+  <span id="statement" class="abs" style="top:800px"></span>
+  <p id="parts-intro" class="abs body t rv">The exhibition unfolds in three parts. In the Square shows designers who honor the grid and find surprising freedom inside its strict limits. Breaking the Square follows those who pull, loop and spill characters out of the box until the square bends. Beyond the Square carries the square into Korean and Japanese, where other scripts take on its shape and make it their own. What does a square hold, and what happens when type refuses it?</p>
+
+  <div class="part" data-x="112" data-cx="174" data-char="规"></div>
+  <div class="part" data-x="592" data-cx="654" data-char="破"></div>
+  <div class="part" data-x="1072" data-cx="1135" data-char="外"></div>
+
+  <div class="blurb abs" style="left:112px;width:257px">
+    <p class="h t rv">In the Square</p>
+    <p class="body t rv" style="--d:.12s">Designers work within the square, treating its limits as a rule. Order, rhythm and play all grow from staying inside the lines.</p>
+  </div>
+  <div class="blurb abs" style="left:592px;width:257px">
+    <p class="h t rv">Breaking the Square</p>
+    <p class="body t rv" style="--d:.12s">Designers break out of the square. Characters stretch, loop and spill past its edges, asking what a character becomes without its frame.</p>
+  </div>
+  <div class="blurb abs" style="left:1072px;width:248px">
+    <p class="h t rv">Beyond the Square</p>
+    <p class="body t rv" style="--d:.12s">The square travels past Chinese. In Korean and Japanese, other scripts take on its shape and make it their own.</p>
+  </div>
+
+  <div class="wlist abs body rv" id="list-0" style="left:112px;--d:.1s"></div>
+  <div class="wlist abs body rv" id="list-1" style="left:592px;--d:.1s"></div>
+  <div class="wlist abs body rv" id="list-2" style="left:1072px;--d:.1s"></div>
+
+  <a id="more-row" class="more-row abs rv" href="archive.html"><p class="dy t">See the full index</p><div class="chev"><img src="assets/chevron.svg" alt=""></div></a>
+</main>
+
+<main id="m" class="mcanvas">
+  <section id="m-hero">
+    <div id="m-hg">
+      <p id="m-date" class="dy t fadein">March 12th — May 15th</p>
+      <div id="m-wm"><img id="m-wordmark" class="fadein" src="assets/wordmark-letters.svg" alt="方 · Rules of the Square." width="1056" height="264"><i class="wm-sq m-a"></i><i class="wm-sq m-b"></i></div>
+      <a id="m-address" class="dy t fadein" href="https://www.google.com/maps/search/?api=1&amp;query=97+Kenmare+Street%2C+New+York%2C+NY+10012" target="_blank" rel="noopener">97 Kenmare Street, Soho, New York</a>
+    </div>
+    <a id="m-arrow" class="fadein" href="#m-lede" aria-label="Scroll down"><img src="assets/arrow-down.svg" alt=""></a>
+    <div id="m-intro" class="intro" aria-hidden="true">
+      <svg><g stroke="#000" stroke-width="1" fill="none"><line class="ln-d"/><line class="ln-trh"/><line class="ln-trv"/><line class="ln-blh"/><line class="ln-blv"/></g></svg>
+      <img class="flash" alt="">
+    </div>
+  </section>
+  <p id="m-lede" class="body t rv">Every Chinese character is written to fit an invisible square. Children learn it on the <span class="cjk">米字格</span> practice grid, printers carved it into blocks of movable type, and emperors pressed it into seals of jade. In China the square has long stood for order: the shape of fields, the plan of the city, the measure of an upright person. Rules of the Square gathers ten contemporary graphic works from the East Asian Graphics Archive to ask what that order means for designers today.</p>
+  <section id="m-grid" class="grid"></section>
+  <div id="m-capbox">
+    <p id="m-caption" class="body t caption" aria-live="polite"></p>
+    <div id="m-hint" class="rv hint"><svg width="11.36" height="6.55" viewBox="0 0 11.36 6.55" aria-hidden="true"><polyline points="0.57,6 5.68,0.89 10.79,6" fill="none" stroke="#000" stroke-width="1.6"/></svg><p class="t">Tap an image</p></div>
+  </div>
+  <p id="m-parts-intro" class="body t rv">The exhibition unfolds in three parts. In the Square shows designers who honor the grid and find surprising freedom inside its strict limits. Breaking the Square follows those who pull, loop and spill characters out of the box until the square bends. <span class="tight">Beyond the Square carries the square into Korean and Japanese, where other scripts take on its shape and make it their own. What does a square hold, and what happens when type refuses it?</span></p>
+  <div class="m-part">
+    <div class="mark" data-ch="规"></div>
+    <p class="h t rv">In the Square</p>
+    <p class="d body t rv" style="--d:.12s">Designers work within the square, treating its limits as a rule. Order, rhythm and play all grow from staying inside the lines.</p>
+    <div class="wlist body rv" id="mlist-0" style="--d:.1s"></div>
+  </div>
+  <div class="m-part">
+    <div class="mark" data-ch="破"></div>
+    <p class="h t rv">Breaking the Square</p>
+    <p class="d body t rv" style="--d:.12s">Designers break out of the square. Characters stretch, loop and spill past its edges, asking what a character becomes without its frame.</p>
+    <div class="wlist body rv" id="mlist-1" style="--d:.1s"></div>
+  </div>
+  <div class="m-part">
+    <div class="mark" data-ch="外"></div>
+    <p class="h t rv">Beyond the Square</p>
+    <p class="d body t rv" style="--d:.12s">The square travels past Chinese. In Korean and Japanese, other scripts take on its shape and make it their own.</p>
+    <div class="wlist body rv" id="mlist-2" style="--d:.1s"></div>
+  </div>
+  <a class="more-row rv" href="archive.html"><p class="dy t">See the full index</p><div class="chev"><img src="assets/chevron.svg" alt=""></div></a>
+</main>
+
+<script>
+(() => {
+const root = document.documentElement;
+const { PHONE, scale, scrollPage, canvasTop, onMode } = SQ;
+
+/* ---------- motion helpers (all ease-in-out) ---------- */
+const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+const lerp = (a, b, t) => a + (b - a) * t;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const tween = (ms, fn) => new Promise(res => {
+  const t0 = performance.now();
+  const step = now => {
+    const p = Math.min(1, (now - t0) / ms);
+    fn(ease(p));
+    p < 1 ? requestAnimationFrame(step) : res();
+  };
+  requestAnimationFrame(step);
+});
+const $ = s => document.querySelector(s);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const phone = () => PHONE.matches;
+// an element's box in its canvas's own units (1440 desktop / 393 phone)
+const box_ = (el, ref) => { const a = el.getBoundingClientRect(), b = ref.getBoundingClientRect(), k = scale();
+  return { x: (a.left - b.left) / k, y: (a.top - b.top) / k, w: a.width / k, h: a.height / k }; };
+
+/* ======================================================
+   1. INTRO  (Desktop 1 → 13 → Main)
+   One drawing, two sizes: desktop (16px squares, ±60/±180) and phone (×0.75).
+   ====================================================== */
+history.scrollRestoration = 'manual';
+scrollPage(0);
+
+function makeIntro(cfg) {
+  const { layer, K } = cfg;
+  const S = 16 * K;                                    // square size
+  const mk = (size = S) => {
+    const d = document.createElement('div');
+    d.className = 'sq'; d.style.width = d.style.height = size + 'px';
+    layer.appendChild(d); return d;
+  };
+  const put = (el, x, y, size = S, op = 1, sc = 1) => {
+    el.style.width = el.style.height = size + 'px';
+    el.style.transform = `translate(${x - size/2}px, ${y - size/2}px) scale(${sc})`;
+    el.style.opacity = op;
+  };
+  const q = c => layer.querySelector(c);
+  const ln = { d: q('.ln-d'), trh: q('.ln-trh'), trv: q('.ln-trv'), blh: q('.ln-blh'), blv: q('.ln-blv') };
+  const seg = (el, x1, y1, x2, y2) => { el.setAttribute('x1', x1); el.setAttribute('y1', y1); el.setAttribute('x2', x2); el.setAttribute('y2', y2); };
+  let dots, C, g = { a: 0, p: 0, arm: 0 };
+  const draw = () => {
+    const { a, p, arm } = g;
+    put(dots.tl, C.x - a, C.y - a, S, dots.tl.style.opacity);
+    put(dots.tr, C.x + a, C.y - a, S, dots.tr.style.opacity);
+    put(dots.bl, C.x - a, C.y + a, S, dots.bl.style.opacity);
+    put(dots.br, C.x + a, C.y + a, S, dots.br.style.opacity);
+    seg(ln.d, C.x - a*p, C.y + a*p, C.x + a*p, C.y - a*p);
+    const TR = { x: C.x + a, y: C.y - a }, BL = { x: C.x - a, y: C.y + a };
+    seg(ln.trh, TR.x, TR.y, TR.x - arm, TR.y);
+    seg(ln.trv, TR.x, TR.y, TR.x, TR.y + arm);
+    seg(ln.blh, BL.x, BL.y, BL.x + arm, BL.y);
+    seg(ln.blv, BL.x, BL.y, BL.x, BL.y - arm);
+    Object.values(ln).forEach(l => l.style.visibility = (l === ln.d ? p : arm) > 0.01 ? 'visible' : 'hidden');
+  };
+  let done = false;
+  const finish = () => {
+    if (done) return; done = true;
+    layer.remove();
+    cfg.bits().forEach(el => el.classList.add('in'));
+    cfg.wmSqs().forEach(el => el.classList.add('in'));
+  };
+  const SEG = 380;
+  async function play() {
+    const geo = cfg.geometry();                       // C, A, B, wm size (read after layout)
+    C = geo.C;
+    const svg = layer.querySelector('svg');
+    if (geo.svg) { svg.setAttribute('width', geo.svg[0]); svg.setAttribute('height', geo.svg[1]); svg.setAttribute('viewBox', `0 0 ${geo.svg[0]} ${geo.svg[1]}`); }
+    const flash = layer.querySelector('.flash'), F = 360 * K;
+    Object.assign(flash.style, { left: C.x - F/2 + 'px', top: C.y - F/2 + 'px', width: F + 'px', height: F + 'px' });
+    dots = { c: mk(), tl: mk(), tr: mk(), bl: mk(), br: mk(), t: mk(), b: mk(), l: mk(), r: mk() };
+    const flashes = ['coin', 'jade-beast', 'jade-seal', 'skywell', 'fu', 'seal-impression', 'mizige', 'movable-type']
+      .map(n => { const i = new Image(); i.src = `assets/${n}.png`; return i.src; });
+    Object.values(dots).forEach(d => put(d, C.x, C.y, S, 0));
+    put(dots.c, C.x, C.y, S, 0, .4);
+    g = { a: 0, p: 0, arm: 0 }; draw();
+    await wait(250);
+    // D1 — a single square in the middle
+    await tween(450, t => put(dots.c, C.x, C.y, S, t, lerp(.4, 1, t)));
+    await wait(350);
+    // D1 → D2 — four corners slide out
+    ['tl','tr','bl','br'].forEach(k => dots[k].style.opacity = 1);
+    await tween(650, t => { g.a = lerp(0, 60*K, t); draw(); });
+    await wait(250);
+    // D2 → D3 — the diagonal grows both ways, then the arrow-heads close the square
+    await tween(SEG, t => { g.p = t; draw(); });
+    await tween(SEG, t => { g.arm = lerp(0, 120*K, t); draw(); });
+    await wait(300);
+    // D3 → D4 — the drawing stretches open
+    await tween(900, t => { g.a = lerp(60*K, 180*K, t); g.arm = lerp(120*K, 180*K, t); draw(); });
+    const R = 180*K;
+    const mids = [[dots.t, C.x, C.y - R], [dots.r, C.x + R, C.y], [dots.b, C.x, C.y + R], [dots.l, C.x - R, C.y]];
+    await tween(300, t => mids.forEach(([d, x, y]) => put(d, x, y, S, t, lerp(.4, 1, t))));
+    await wait(350);
+    // D4 → D5 — arrow-heads retract, then the diagonal
+    await tween(SEG, t => { g.arm = lerp(R, 0, t); draw(); });
+    await tween(SEG, t => { g.p = 1 - t; draw(); });
+    await wait(250);
+    // D6 → D9 — flash, flash, flash, flash
+    dots.c.style.visibility = 'hidden';
+    for (const src of flashes) { flash.src = src; flash.style.visibility = 'visible'; await wait(230); }
+    flash.style.visibility = 'hidden';
+    dots.c.style.visibility = '';
+    await wait(260);
+    // D10 → D11 — every square gathers into one
+    const all = Object.values(dots);
+    const from = all.map(d => { const m = d.style.transform.match(/translate\(([-\d.]+)px, ([-\d.]+)px\)/); return { x: +m[1] + S/2, y: +m[2] + S/2 }; });
+    await tween(600, t => all.forEach((d, i) => put(d, lerp(from[i].x, C.x, t), lerp(from[i].y, C.y, t), S)));
+    all.forEach(d => d !== dots.c && (d.style.opacity = 0));
+    await wait(140);
+    await tween(220, t => put(dots.c, C.x, C.y, lerp(S, geo.wm, t)));
+    await wait(200);
+    // D11 → D12 — the square splits toward the wordmark's two squares
+    const twin = mk(geo.wm);
+    await tween(850, t => {
+      put(dots.c, lerp(C.x, geo.A.x, t), lerp(C.y, geo.A.y, t), geo.wm);
+      put(twin,   lerp(C.x, geo.B.x, t), lerp(C.y, geo.B.y, t), geo.wm);
+    });
+    cfg.wmSqs().forEach(el => el.classList.add('in'));
+    done = true; layer.remove();
+    await wait(120);
+    // D13 — the lettering, then date, address, arrow
+    const [wm, date, address, arrow] = cfg.bits();
+    wm.classList.add('in'); await wait(750);
+    date.classList.add('in'); await wait(180);
+    address.classList.add('in'); await wait(220);
+    arrow.classList.add('in');
+  }
+  return { play, finish };
+}
+
+const intros = [
+  makeIntro({ layer: $('#intro'), K: 1,
+    bits: () => ['#wordmark', '#date', '#address', '#arrow'].map($),
+    wmSqs: () => [$('#wm-a'), $('#wm-b')],
+    geometry: () => ({ C: { x: 720, y: 420 }, wm: 25,
+      A: { x: 380.05 + 12.44, y: 289.51 + 12.58 }, B: { x: 1223.13 + 12.44, y: 513.45 + 12.58 } }) }),
+  makeIntro({ layer: $('#m-intro'), K: .75,
+    bits: () => ['#m-wordmark', '#m-date', '#m-address', '#m-arrow'].map($),
+    wmSqs: () => [...document.querySelectorAll('#m-wm .wm-sq')],
+    geometry: () => {
+      const hero = $('#m-hero'), H = box_(hero, hero).h;
+      const wm = box_($('#m-wm'), hero), a = box_($('#m-wm .m-a'), hero), b = box_($('#m-wm .m-b'), hero);
+      return { svg: [393, H], C: { x: wm.x + wm.w / 2, y: wm.y + wm.h / 2 }, wm: a.w,
+        A: { x: a.x + a.w / 2, y: a.y + a.h / 2 }, B: { x: b.x + b.w / 2, y: b.y + b.h / 2 } };
+    } }),
+];
+const activeIntro = () => intros[phone() ? 1 : 0];
+
+/* the full intro plays on a fresh visit, a refresh, or the 方 logo.
+   Arriving from inside the site (Home link, ×, the map's "Curation Statement") skips it. */
+const back = SQ.takeRestore();
+const toStatement = location.hash === '#statement';
+const skip = back !== null || toStatement || SQ.internal;
+if (skip || reduce) intros.forEach(i => i.finish());
+else {
+  intros.filter(i => i !== activeIntro()).forEach(i => i.finish());
+  root.classList.add('locked');
+  document.fonts.ready.then(() => activeIntro().play()).finally(() => root.classList.remove('locked'));
+}
+
+/* ======================================================
+   2. OBJECT GRID  (frame 00 intro + states 1–8)
+   Desktop: 6 × 4 cells of 120, hover.  Phone: the same grid turned on its
+   diagonal (4 × 6 cells of 86), tap.
+   ====================================================== */
+// resting rect, enlarged rect (desktop Main coordinates), caption
+const OBJECTS = [
+  { src: 'skywell.png',         r: [121, 900, 119, 119], h: [121, 900, 239, 239], cap: ['天井', ' Skywell: An open courtyard that brings light, air and rain into the house.'] },
+  { src: 'fu.png',              r: [360, 900, 120, 120], h: [240, 900, 240, 240], cap: ['福', ' Fu square: A red square pasted on doors at Spring Festival for good fortune.'] },
+  { src: 'seal-impression.png', r: [720, 901, 120, 118], h: [601, 901, 243, 237], cap: ['朱文印', ' Seal impression: A red stamp that signs or claims a painting or document.'] },
+  { src: 'coin.png',            r: [480,1020, 120, 120], h: [480, 900, 240, 240], cap: ['铜币', ' Coin: Qing-dynasty money, strung together through its square hole.'] },
+  { src: 'mizige.png',          r: [360,1140, 120, 120], h: [240,1020, 240, 240], cap: ['米字格', ' Mi-zi-ge grid: A practice grid for balancing a character inside the square.'] },
+  { src: 'movable-type.png',    r: [720,1140, 121, 121], h: [601,1021, 240, 240], cap: ['活字', ' Movable type: A single character block that printers arranged, inked and reused.'] },
+  { src: 'jade-seal.png',       r: [600,1260, 120, 120], h: [480,1140, 240, 240], cap: ['玉印', ' Jade seal: A personal seal with a carved beast handle, used to sign one’s name.'] },
+  { src: 'jade-beast.png',      r: [120,1260, 120, 126], h: [120,1140, 237, 248], cap: ['玉玺', ' Jade imperial seal: The emperor’s seal, stamped on edicts as the mark of power.'] },
+];
+const K86 = 83.25 / 120;
+const transpose = ([x, y, w, h]) => [(y - 900) * K86, (x - 120) * K86, w * K86, h * K86];
+
+function makeGrid(cfg) {
+  const { el, cell, sq, ox, oy, cols, rows, tap, caption, hint, lede } = cfg;
+  const box = (e, [x, y, w, h]) => Object.assign(e.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+  const objects = OBJECTS.map(o => ({ ...o, r: cfg.rect(o.r), h: cfg.rect(o.h) }));
+  objects.forEach(o => {
+    const e = document.createElement('div');
+    e.className = 'obj'; box(e, o.r);
+    e.innerHTML = `<img src="assets/${o.src}" alt="${o.cap[0]}${o.cap[1].split(':')[0]}">`;
+    el.appendChild(e); o.el = e;
+  });
+  const dots = [];
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+    const d = document.createElement('div');
+    d.className = 'sq'; Object.assign(d.style, { width: sq + 'px', height: sq + 'px', left: (ox + cell*i - sq/2) + 'px', top: (oy + cell*j - sq/2) + 'px' });
+    d.dataset.cx = ox + cell*i; d.dataset.cy = oy + cell*j; d.dataset.i = i; d.dataset.j = j;
+    el.appendChild(d); dots.push(d);
+  }
+  let ready = false;
+  async function play() {
+    // the paragraph above is read first: if it hasn't faded in yet, bring it in and let it settle
+    if (cfg.ledeFirst) {
+      if (!lede.classList.contains('in')) { lede.classList.add('in'); lede.dataset.inAt = performance.now(); }
+      await wait(Math.max(0, 700 - (performance.now() - (+lede.dataset.inAt || 0))));
+    }
+    const [first, ...rest] = dots;
+    rest.forEach(d => { d.style.transform = `translate(${-(d.dataset.i*cell)}px, ${-(d.dataset.j*cell)}px)`; });
+    first.classList.add('on');
+    await wait(550);
+    rest.forEach(d => d.classList.add('on', 'move'));
+    requestAnimationFrame(() => requestAnimationFrame(() => rest.forEach(d => d.style.transform = 'translate(0,0)')));
+    await wait(700);
+    lede.classList.add('in');
+    hint.style.setProperty('--d', '.5s');
+    hint.classList.add('in');
+    objects.forEach(o => {
+      o.el.style.transitionDuration = `.6s,.6s,.6s,.6s,${(0.6 + Math.random() * .9).toFixed(2)}s`;
+      setTimeout(() => o.el.classList.add('on'), Math.random() * 1100);
+    });
+    await wait(1900);
+    objects.forEach(o => o.el.style.transitionDuration = '');
+    finish();
+  }
+  function finish() {
+    if (ready) return;
+    dots.forEach(d => { d.classList.add('on', 'slide'); d.classList.remove('move'); d.style.transform = 'translate(0,0)'; });
+    objects.forEach(o => o.el.classList.add('on'));
+    lede.classList.add('in'); hint.classList.add('in', 'ready');
+    ready = true;
+  }
+  /* one text at a time: the current line fades out fast (0.2s), then the next fades in (0.38s) */
+  const OUT = 200;
+  let capSeq = 0;
+  const fadeOutCaption = () => { caption.classList.add('out-fast'); caption.classList.remove('in'); };
+  const showCaption = cap => {
+    const id = ++capSeq;
+    hint.classList.add('off'); fadeOutCaption();
+    setTimeout(() => {
+      if (id !== capSeq) return;
+      caption.innerHTML = `<span class="cjk">${cap[0]}</span>${cap[1]}`;
+      caption.classList.remove('out-fast'); caption.classList.add('in');
+    }, OUT);
+  };
+  const hideCaption = () => {
+    const id = ++capSeq;
+    fadeOutCaption();
+    setTimeout(() => { if (id === capSeq) hint.classList.remove('off'); }, OUT);
+  };
+  /* grow to the 2×2 cell; the grid square that ends up inside the image rides out
+     with the growing corner to the next grid square, and back on leave */
+  objects.forEach(o => {
+    const [x, y, w, h] = o.h, m = cell * .1;
+    const rcx = o.r[0] + o.r[2] / 2, rcy = o.r[1] + o.r[3] / 2;
+    o.handle = dots.find(d => d.dataset.cx > x + m && d.dataset.cx < x + w - m && d.dataset.cy > y + m && d.dataset.cy < y + h - m);
+    if (o.handle) {
+      const sx = +o.handle.dataset.cx > rcx ? 1 : -1, sy = +o.handle.dataset.cy > rcy ? 1 : -1;
+      o.shift = `translate(${sx * cell}px, ${sy * cell}px)`;
+    }
+    o.grow = () => { clearTimeout(o.t); o.el.classList.add('big'); box(o.el, o.h); if (o.handle) o.handle.style.transform = o.shift; };
+    o.shrink = () => { box(o.el, o.r); if (o.handle) o.handle.style.transform = 'translate(0,0)'; o.t = setTimeout(() => o.el.classList.remove('big'), 600); };
+  });
+  if (!tap) {
+    objects.forEach(o => {
+      o.el.addEventListener('mouseenter', () => { if (ready) { o.grow(); showCaption(o.cap); } });
+      o.el.addEventListener('mouseleave', () => { if (ready) { o.shrink(); hideCaption(); } });
+    });
+  } else {
+    // phone: tap an image to open it, tap it again (or anywhere else) to close
+    let open = null;
+    const close = () => { if (open) { open.shrink(); open = null; hideCaption(); } };
+    objects.forEach(o => o.el.addEventListener('click', e => {
+      if (!ready) return;
+      e.stopPropagation();
+      if (open === o) return close();
+      if (open) open.shrink();
+      open = o; o.grow(); showCaption(o.cap);
+    }));
+    document.addEventListener('click', close);
+  }
+  return { play, finish };
+}
+
+const grids = [
+  makeGrid({ el: $('#grid'), cell: 120, sq: 16, ox: 120, oy: 900, cols: 7, rows: 5, rect: r => r,
+    caption: $('#caption'), hint: $('#hint'), lede: $('#lede') }),
+  makeGrid({ el: $('#m-grid'), cell: 83.25, sq: 12, ox: 0, oy: 0, cols: 5, rows: 7, rect: transpose, tap: true,
+    caption: $('#m-caption'), hint: $('#m-hint'), lede: $('#m-lede'), ledeFirst: true }),
+];
+
+/* ======================================================
+   3. THREE PARTS  (one square → four corners → character)
+   ====================================================== */
+const parts = [...document.querySelectorAll('.part')];
+parts.forEach(p => {
+  const x = +p.dataset.x;
+  const corners = [[x, 1792], [x + 240, 1792], [x, 2032], [x + 240, 2032]];
+  p.sqs = corners.map(([cx, cy]) => {
+    const d = document.createElement('div');
+    d.className = 'sq'; d.style.left = cx + 'px'; d.style.top = cy + 'px';
+    d.style.transform = `translate(${x + 120 - cx}px, ${1912 - cy}px)`;
+    p.appendChild(d); return d;
+  });
+  const ch = document.createElement('p');
+  ch.className = 'char abs t'; ch.textContent = p.dataset.char;
+  ch.style.left = p.dataset.cx + 'px'; ch.style.top = '1873px';
+  p.appendChild(ch); p.ch = ch;
+});
+async function playPart(p) {
+  p.sqs.forEach(d => d.classList.add('on'));
+  await wait(420);
+  p.sqs.forEach(d => d.style.transform = 'translate(0,0)');
+  await wait(720);
+  p.ch.classList.add('in');
+}
+const showPart = p => { p.sqs.forEach(d => { d.classList.add('on'); d.style.transform = 'translate(0,0)'; }); p.ch.classList.add('in'); };
+// phone: the 130px mark used on the Index and Map
+const mMarks = [...document.querySelectorAll('.m-part .mark')];
+mMarks.forEach(m => SQ.buildMark(m, m.dataset.ch));
+
+/* numbered works under each part; names open the work's page */
+const LIST_NAMES = { 'lunch-combo': 'Lunch Combo in Year of<br>the Boar', 'everyone-is-a-master': '全員巨匠!<br>(Everyone is a master!)' };
+SQ.WORKS.forEach(w => ['list', 'mlist'].forEach(l => document.getElementById(`${l}-${w.part}`).insertAdjacentHTML('beforeend',
+  `<a href="work.html?w=${w.slug}"><span class="n t">${w.n}</span><span class="name t">${SQ.cjk(LIST_NAMES[w.slug] || w.title)}</span></a>`)));
+
+/* ======================================================
+   4. SCROLL TRIGGERS
+   ====================================================== */
+const once = SQ.once;
+const zone = (top, h) => { const z = document.createElement('div'); z.className = 'abs'; Object.assign(z.style, { left: 0, width: '1440px', top: top + 'px', height: h + 'px', pointerEvents: 'none' }); $('#canvas').appendChild(z); return z; };
+
+const showEverything = () => {
+  intros.forEach(i => i.finish());
+  grids.forEach(g => g.finish());
+  parts.forEach(showPart); mMarks.forEach(SQ.showMark);
+  document.querySelectorAll('.rv').forEach(el => el.classList.add('in'));
+};
+if (skip) {
+  showEverything();
+  const y = back !== null ? back : toStatement ? () => (phone() ? canvasTop($('#m-lede')) - 88 : 780) : 0;
+  SQ.restoreTo(y);
+  history.replaceState(null, '', location.pathname);
+} else if (reduce) {
+  showEverything();
+} else {
+  once(zone(880, 520), () => grids[0].play(), .35);
+  once(zone(1780, 280), () => parts.forEach(playPart), .4);
+  once($('#m-grid'), () => grids[1].play(), .35);
+  mMarks.forEach(m => once(m, () => SQ.playMark(m), .4));
+  document.querySelectorAll('.rv').forEach(el => {
+    if (el.classList.contains('hint') || el.id === 'lede') return;   // handled by the grid intros
+    once(el, () => { el.classList.add('in'); el.dataset.inAt = performance.now(); }, .2);
+  });
+}
+// resizing across the phone breakpoint: show the other layout finished, no replays
+onMode(showEverything);
+
+/* 方 logo reloads the page (and replays the intro) */
+document.querySelectorAll('.refresh').forEach(l => l.addEventListener('click', e => {
+  e.preventDefault(); SQ.closeMenu(true); scrollPage(0); location.reload();
+}));
+
+/* arrow + anchor links: smooth scroll */
+document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+  const t = document.querySelector(a.getAttribute('href'));
+  if (!t) return;
+  e.preventDefault();
+  const y = phone() ? (canvasTop(t) - 88) * scale() : t.offsetTop * scale();
+  scrollPage(y, true);
+}));
+})();
+</script>
+</body>
+</html>
