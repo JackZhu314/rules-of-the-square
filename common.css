@@ -107,13 +107,13 @@ html.leaving body{opacity:0;transition:opacity .35s var(--ease)}
   .mcanvas .more-row .chev img{width:12.5px;height:7.08px;transform:translateY(12.5px) rotate(-90deg)}
 
   /* header: logo + hamburger; covers the status-bar area too */
-  #header{background:#fff}
   #header::before{content:'';display:block;height:env(safe-area-inset-top);background:#fff}
   #header::after{content:'';position:absolute;left:0;right:0;bottom:100%;height:120px;background:#fff}
   #header .bar{display:none}
   #header .mbar{display:block;zoom:var(--ms);position:relative;width:393px;height:64px;background:#fff;pointer-events:auto}
   #header .mbar .logo{left:24px;top:16.3px;width:31.42px;height:31.42px}
-  #header .fade{height:16px;background:linear-gradient(#fff,rgba(255,255,255,0))}
+  /* the white bar ends at the bar's bottom edge; below it, the same soft blur as desktop */
+  #header .fade{height:26px}
   /* the hamburger sits outside the scaled bar: its three lines are whole pixels apart,
      so all three land on the same pixel grid and render at the same weight */
   #burger{display:block;position:absolute;pointer-events:auto;width:46px;height:36px;
