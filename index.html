@@ -49,7 +49,9 @@
 .grid .sq.on{opacity:1}
 .grid .sq.on.hide{opacity:0}
 .grid .sq.move{transition:transform .95s var(--ease),opacity .35s var(--ease)}
-.grid .sq.slide{transition:transform .6s var(--ease),opacity .35s var(--ease)}
+/* the riding square moves by left/top, exactly like the image grows (width/height/left/top),
+   so both are laid out in the same frame and stay locked together (iPhone Safari too) */
+.grid .sq.slide{transition:left .6s var(--ease),top .6s var(--ease),opacity .35s var(--ease)}
 #lede{left:944px;top:901px;width:436px}
 #caption{left:944px;top:1341px;width:436px}
 .caption{opacity:0;transform:translateY(6px);transition:opacity .38s var(--ease),transform .38s var(--ease)}
@@ -488,10 +490,12 @@ function makeGrid(cfg) {
     o.handle = dots.find(d => d.dataset.cx > x + m && d.dataset.cx < x + w - m && d.dataset.cy > y + m && d.dataset.cy < y + h - m);
     if (o.handle) {
       const sx = +o.handle.dataset.cx > rcx ? 1 : -1, sy = +o.handle.dataset.cy > rcy ? 1 : -1;
-      o.shift = `translate(${sx * cell}px, ${sy * cell}px)`;
+      o.home = [parseFloat(o.handle.style.left), parseFloat(o.handle.style.top)];
+      o.away = [o.home[0] + sx * cell, o.home[1] + sy * cell];
     }
-    o.grow = () => { clearTimeout(o.t); o.el.classList.add('big'); box(o.el, o.h); if (o.handle) o.handle.style.transform = o.shift; };
-    o.shrink = () => { box(o.el, o.r); if (o.handle) o.handle.style.transform = 'translate(0,0)'; o.t = setTimeout(() => o.el.classList.remove('big'), 600); };
+    const place = ([x, y]) => { o.handle.style.left = x + 'px'; o.handle.style.top = y + 'px'; };
+    o.grow = () => { clearTimeout(o.t); o.el.classList.add('big'); box(o.el, o.h); if (o.handle) place(o.away); };
+    o.shrink = () => { box(o.el, o.r); if (o.handle) place(o.home); o.t = setTimeout(() => o.el.classList.remove('big'), 600); };
   });
   if (!tap) {
     objects.forEach(o => {
