@@ -59,8 +59,9 @@
 .caption.out-fast{transition-duration:.2s}   /* quick exit, gentler entrance */
 /* "Hover over an image" hint — Figma group 142:2752; arrow tip sits on the paragraph's left edge */
 #hint{position:absolute;left:0;top:0;width:1440px;height:0;transition:opacity .9s var(--ease) var(--d,0s),transform .9s var(--ease) var(--d,0s),filter .9s var(--ease) var(--d,0s)}
-.hint.ready{transition:opacity .38s var(--ease)}
-.hint.ready.off{transition-duration:.2s}
+/* after the intro the hint swaps with the captions at caption speed (the #hint rule above would keep its slow .9s fade) */
+.hint.ready,#hint.ready{transition:opacity .38s var(--ease)}
+.hint.ready.off,#hint.ready.off{transition-duration:.2s}
 .hint.rv.in.off{opacity:0}
 #hint p{position:absolute;left:965px;top:1366px;font-family:"Chiron Sung HK",var(--serif);font-size:20px;line-height:normal;white-space:nowrap}
 #hint .arrow{left:946px;top:1366px}
