@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chiron+Sung+HK&family=Old+Standard+TT&family=Source+Serif+4:opsz,wght@8..60,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="common.css?v=9">
+<link rel="stylesheet" href="common.css?v=10">
 <style>
 /* Figma "Tickets" — Web Desktop (1440 × 1100) and Web Mobile (393 × 1304) */
 .tk .dy{font-family:var(--dy);line-height:1;white-space:nowrap}
@@ -24,10 +24,13 @@
 .card{position:absolute;--sq:10px}
 #canvas .card{top:360px;width:380px;height:360px;--w:380px;--h:360px}
 .card .e{position:absolute;background:#000;transition:transform .7s var(--ease)}
-.card .et{left:0;top:0;width:100%;height:1px;transform:scaleX(0)}
-.card .eb{left:0;bottom:0;width:100%;height:1px;transform:scaleX(0)}
-.card .el{left:0;top:0;width:1px;height:100%;transform:scaleY(0)}
-.card .er{right:0;top:0;width:1px;height:100%;transform:scaleY(0)}
+/* each edge is two halves, each growing out of a corner square and meeting in the middle */
+.card .h{height:1px;width:calc(50% + .5px);transform:scaleX(0)}
+.card .v{width:1px;height:calc(50% + .5px);transform:scaleY(0)}
+.card .tl{left:0;top:0;transform-origin:0 0}    .card .tr{right:0;top:0;transform-origin:100% 0}
+.card .bl{left:0;bottom:0;transform-origin:0 0}  .card .br{right:0;bottom:0;transform-origin:100% 0}
+.card .lt{left:0;top:0;transform-origin:0 0}     .card .lb{left:0;bottom:0;transform-origin:0 100%}
+.card .rt{right:0;top:0;transform-origin:0 0}    .card .rb{right:0;bottom:0;transform-origin:0 100%}
 .card.drawn .e{transform:none}
 .card .sq{width:var(--sq);height:var(--sq);z-index:1;opacity:0;
   transition:opacity .35s var(--ease),transform .8s var(--ease)}
@@ -110,7 +113,7 @@
 </style>
 </head>
 <body class="tk">
-<script src="common.js?v=9"></script>
+<script src="common.js?v=10"></script>
 
 <main id="canvas" class="canvas" data-view="d">
   <h1 id="title" class="abs dy rv">Tickets</h1>
@@ -162,7 +165,7 @@ views.forEach(v => {
   const phone = v.dataset.view === 'm';
   v.querySelector('.cards').innerHTML = TICKETS.map((t, i) => `
     <section class="card" data-key="${t.key}" style="${phone ? `top:${MY[i]}px` : `left:${X[i]}px`}" aria-label="${t.name} ticket, $${t.price}">
-      <i class="e et"></i><i class="e er"></i><i class="e eb"></i><i class="e el"></i>
+      <i class="e h tl"></i><i class="e h tr"></i><i class="e h bl"></i><i class="e h br"></i><i class="e v lt"></i><i class="e v lb"></i><i class="e v rt"></i><i class="e v rb"></i>
       <i class="sq c1"></i><i class="sq c2"></i><i class="sq c3"></i><i class="sq c4"></i>
       <p class="name dy rv">${t.name}</p>
       <p class="who body rv" style="--d:.08s">${t.who}</p>
@@ -257,7 +260,7 @@ if (reduce) return all();
       cs.forEach(c => c.classList.add('on'));
       await wait(320);
       cs.forEach(c => c.classList.add('open'));
-      await wait(620);
+      await wait(760);
       cs.forEach(c => c.classList.add('drawn'));
       await wait(380);
       cs.forEach(c => c.querySelectorAll('.rv').forEach(e => e.classList.add('in')));
