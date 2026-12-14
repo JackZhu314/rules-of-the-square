@@ -23,14 +23,15 @@
 /* a ticket: four corner squares, four 1px edges, then the contents */
 .card{position:absolute;--sq:10px}
 #canvas .card{top:360px;width:380px;height:360px;--w:380px;--h:360px}
-.card .e{position:absolute;background:#000;transition:transform .7s var(--ease)}
-/* each edge is two halves, each growing out of a corner square and meeting in the middle */
-.card .h{height:1px;width:calc(50% + .5px);transform:scaleX(0)}
-.card .v{width:1px;height:calc(50% + .5px);transform:scaleY(0)}
-.card .tl{left:0;top:0;transform-origin:0 0}    .card .tr{right:0;top:0;transform-origin:100% 0}
-.card .bl{left:0;bottom:0;transform-origin:0 0}  .card .br{right:0;bottom:0;transform-origin:100% 0}
-.card .lt{left:0;top:0;transform-origin:0 0}     .card .lb{left:0;bottom:0;transform-origin:0 100%}
-.card .rt{right:0;top:0;transform-origin:0 0}    .card .rb{right:0;bottom:0;transform-origin:0 100%}
+.card .e{position:absolute;background:#000;transition:transform .9s var(--ease)}
+/* the top and left edges grow out of the top-left square, the bottom and right edges out of the
+   bottom-right square, each running the full length to the next square */
+.card .h{height:1px;width:100%;transform:scaleX(0)}
+.card .v{width:1px;height:100%;transform:scaleY(0)}
+.card .et{left:0;top:0;transform-origin:0 0}
+.card .el{left:0;top:0;transform-origin:0 0}
+.card .eb{left:0;bottom:0;transform-origin:100% 0}
+.card .er{right:0;top:0;transform-origin:0 100%}
 .card.drawn .e{transform:none}
 .card .sq{width:var(--sq);height:var(--sq);z-index:1;opacity:0;
   transition:opacity .35s var(--ease),transform .8s var(--ease)}
@@ -165,7 +166,7 @@ views.forEach(v => {
   const phone = v.dataset.view === 'm';
   v.querySelector('.cards').innerHTML = TICKETS.map((t, i) => `
     <section class="card" data-key="${t.key}" style="${phone ? `top:${MY[i]}px` : `left:${X[i]}px`}" aria-label="${t.name} ticket, $${t.price}">
-      <i class="e h tl"></i><i class="e h tr"></i><i class="e h bl"></i><i class="e h br"></i><i class="e v lt"></i><i class="e v lb"></i><i class="e v rt"></i><i class="e v rb"></i>
+      <i class="e h et"></i><i class="e v el"></i><i class="e h eb"></i><i class="e v er"></i>
       <i class="sq c1"></i><i class="sq c2"></i><i class="sq c3"></i><i class="sq c4"></i>
       <p class="name dy rv">${t.name}</p>
       <p class="who body rv" style="--d:.08s">${t.who}</p>

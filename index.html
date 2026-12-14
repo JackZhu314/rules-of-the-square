@@ -45,6 +45,13 @@
 .grid .obj img{width:100%;height:100%;object-fit:cover}
 .grid .obj.on{opacity:1}
 .grid .obj.big{z-index:2}
+/* while an image sizes up or down it fades a little and blurs (blur driven from the script),
+   like the words that blur in across the site, without the rise */
+.grid .obj.grow img{animation:soft-a .6s var(--ease)}
+.grid .obj.shrink img{animation:soft-b .6s var(--ease)}
+@keyframes soft-a{0%,100%{opacity:1}40%{opacity:.6}}
+@keyframes soft-b{0%,100%{opacity:1}40%{opacity:.6}}
+@media (prefers-reduced-motion:reduce){.grid .obj img{animation:none!important;filter:none!important}}
 .grid .sq{z-index:3;opacity:0;transition:opacity .35s var(--ease)}
 .grid .sq.on{opacity:1}
 .grid .sq.on.hide{opacity:0}
@@ -402,20 +409,26 @@ else {
    Desktop: 6 × 4 cells of 120, hover.  Phone: the same grid turned on its
    diagonal (4 × 6 cells of 86), tap.
    ====================================================== */
-// resting rect, enlarged rect (desktop Main coordinates), caption
+// resting rect, enlarged rect (desktop Main coordinates), caption. Every rect sits exactly on the
+// 120 grid so a grown image meets its neighbours edge to edge; Fu and the jade seal use copies
+// trimmed of their thin white border. free: an object photographed on white (see soft blur below)
 const OBJECTS = [
-  { src: 'skywell.png',         r: [121, 900, 119, 119], h: [121, 900, 239, 239], cap: ['天井', ' Skywell: An open courtyard that brings light, air and rain into the house.'] },
-  { src: 'fu.png',              r: [360, 900, 120, 120], h: [240, 900, 240, 240], cap: ['福', ' Fu square: A red square pasted on doors at Spring Festival for good fortune.'] },
-  { src: 'seal-impression.png', r: [720, 901, 120, 118], h: [601, 901, 243, 237], cap: ['朱文印', ' Seal impression: A red stamp that signs or claims a painting or document.'] },
-  { src: 'coin.png',            r: [480,1020, 120, 120], h: [480, 900, 240, 240], cap: ['铜币', ' Coin: Qing-dynasty money, strung together through its square hole.'] },
+  { src: 'skywell.png',         r: [120, 900, 120, 120], h: [120, 900, 240, 240], cap: ['天井', ' Skywell: An open courtyard that brings light, air and rain into the house.'] },
+  { src: 'fu-trim.png',         r: [360, 900, 120, 120], h: [240, 900, 240, 240], cap: ['福', ' Fu square: A red square pasted on doors at Spring Festival for good fortune.'] },
+  { src: 'seal-impression.png', r: [720, 900, 120, 120], h: [600, 900, 240, 240], cap: ['朱文印', ' Seal impression: A red stamp that signs or claims a painting or document.'] },
+  { src: 'coin.png', free: 1,   r: [480,1020, 120, 120], h: [480, 900, 240, 240], cap: ['铜币', ' Coin: Qing-dynasty money, strung together through its square hole.'] },
   { src: 'mizige.png',          r: [360,1140, 120, 120], h: [240,1020, 240, 240], cap: ['米字格', ' Mi-zi-ge grid: A practice grid for balancing a character inside the square.'] },
-  { src: 'movable-type.png',    r: [720,1140, 121, 121], h: [601,1021, 240, 240], cap: ['活字', ' Movable type: A single character block that printers arranged, inked and reused.'] },
-  { src: 'jade-seal.png',       r: [600,1260, 120, 120], h: [480,1140, 240, 240], cap: ['玉印', ' Jade seal: A personal seal with a carved beast handle, used to sign one’s name.'] },
-  { src: 'jade-beast.png',      r: [120,1260, 120, 126], h: [120,1140, 237, 248], cap: ['玉玺', ' Jade imperial seal: The emperor’s seal, stamped on edicts as the mark of power.'] },
+  { src: 'movable-type.png',    r: [720,1140, 120, 120], h: [600,1020, 240, 240], cap: ['活字', ' Movable type: A single character block that printers arranged, inked and reused.'] },
+  { src: 'jade-seal-trim.png',  r: [600,1260, 120, 120], h: [480,1140, 240, 240], cap: ['玉印', ' Jade seal: A personal seal with a carved beast handle, used to sign one’s name.'] },
+  { src: 'jade-beast.png', free: 1, r: [120,1260, 120, 120], h: [120,1140, 240, 240], cap: ['玉玺', ' Jade imperial seal: The emperor’s seal, stamped on edicts as the mark of power.'] },
 ];
 const K86 = 83.25 / 120;
 const transpose = ([x, y, w, h]) => [(y - 900) * K86, (x - 120) * K86, w * K86, h * K86];
 
+// one hidden <svg> holds the blur filters for every grid image
+const FILTERS = (() => { const d = document.createElement('div');
+  d.innerHTML = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs></defs></svg>';
+  document.body.appendChild(d.firstChild); return document.body.lastChild.firstChild; })();
 function makeGrid(cfg) {
   const { el, cell, sq, ox, oy, cols, rows, tap, caption, hint, lede } = cfg;
   const box = (e, [x, y, w, h]) => Object.assign(e.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
@@ -495,8 +508,30 @@ function makeGrid(cfg) {
       o.away = [o.home[0] + sx * cell, o.home[1] + sy * cell];
     }
     const place = ([x, y]) => { o.handle.style.left = x + 'px'; o.handle.style.top = y + 'px'; };
-    o.grow = () => { clearTimeout(o.t); o.el.classList.add('big'); box(o.el, o.h); if (o.handle) place(o.away); };
-    o.shrink = () => { box(o.el, o.r); if (o.handle) place(o.home); o.t = setTimeout(() => o.el.classList.remove('big'), 600); };
+    /* soft blur while the size changes: 0 → 6px at 40% → 0 over the same 0.6s.
+       Square images blur only inside (an SVG blur that repeats the edge pixels), so their edges stay crisp.
+       The coin and the jade imperial seal are objects on white: their blur spreads past the frame
+       like an object going out of focus, multiplied so the white never shows */
+    const img = o.el.querySelector('img'), fid = `soft-${cfg.el.id}-${objects.indexOf(o)}`;
+    FILTERS.insertAdjacentHTML('beforeend', `<filter id="${fid}" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="0" edgeMode="duplicate"/></filter>`);
+    const fe = document.getElementById(fid).firstChild;
+    let raf;
+    const soft = c => {
+      o.el.classList.remove('grow', 'shrink'); void o.el.offsetWidth; o.el.classList.add(c);
+      if (SQ.reduce) return;
+      cancelAnimationFrame(raf);
+      if (o.free) { o.el.style.overflow = 'visible'; o.el.style.mixBlendMode = 'multiply'; } else img.style.filter = `url(#${fid})`;
+      const t0 = performance.now();
+      const step = now => {
+        const p = Math.min(1, (now - t0) / 600), k = p < .4 ? ease(p / .4) : 1 - ease((p - .4) / .6);
+        if (o.free) img.style.filter = `blur(${(6 * k).toFixed(2)}px)`; else fe.setAttribute('stdDeviation', (6 * k).toFixed(2));
+        if (p < 1) raf = requestAnimationFrame(step);
+        else { img.style.filter = ''; o.el.style.mixBlendMode = ''; o.el.style.overflow = ''; }
+      };
+      raf = requestAnimationFrame(step);
+    };
+    o.grow = () => { clearTimeout(o.t); o.el.classList.add('big'); box(o.el, o.h); soft('grow'); if (o.handle) place(o.away); };
+    o.shrink = () => { box(o.el, o.r); soft('shrink'); if (o.handle) place(o.home); o.t = setTimeout(() => o.el.classList.remove('big'), 600); };
   });
   if (!tap) {
     objects.forEach(o => {
