@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chiron+Sung+HK&family=Old+Standard+TT&family=Source+Serif+4:opsz,wght@8..60,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="common.css?v=8">
+<link rel="stylesheet" href="common.css?v=9">
 <style>
 /* Figma frames "Niu Beer Spring Festival" … "꼴꼴꼴한글디자인" (1440 × 811) */
 #canvas{height:899px}
@@ -48,7 +48,7 @@
 </style>
 </head>
 <body>
-<script src="common.js?v=8"></script>
+<script src="common.js?v=9"></script>
 
 <main id="canvas" class="canvas">
   <div id="art" class="abs rv"><img alt=""></div>
@@ -82,17 +82,17 @@ document.title = `${w.title.replace('<br>', ' ')} — Rules of the Square`;
 $('#art').style.height = w.h + 'px';
 const img = $('#art img'); img.src = `assets/works/${w.img}`; img.alt = w.title.replace('<br>', ' ');
 $('#title').innerHTML = w.title; $('#title').classList.toggle('two', !!w.two);
-// maker line sits untrimmed at m; the next four lines are cap-trimmed, 38.5px apart
-const rows = [['maker', w.maker, 0], ['date', w.date, 51.5], ['place', w.place, 90], ['medium', w.medium, 128.5], ['lang', w.lang, 167]];
+// every line is cap-trimmed (the maker line too); the maker's capitals sit 7px below m, as before
+const rows = [['maker', w.maker, 7], ['date', w.date, 51.5], ['place', w.place, 90], ['medium', w.medium, 128.5], ['lang', w.lang, 167]];
 $('#rows').innerHTML = rows.map(([k, v, dy], i) =>
-  `<p class="abs row rv ${k}${k === 'maker' ? '' : ' t'}" style="top:${w.m + dy}px;--d:${(.12 + i * .07).toFixed(2)}s">${cjk(v)}</p>`).join('');
+  `<p class="abs row rv ${k} t" style="top:${w.m + dy}px;--d:${(.12 + i * .07).toFixed(2)}s">${cjk(v)}</p>`).join('');
 const chat = $('#chat'); chat.innerHTML = cjk(w.text);
 /* phone copy of the same page */
 $('#m-art').style.height = (w.h * 345 / 384).toFixed(1) + 'px';
 const mimg = $('#m-art img'); mimg.src = img.src; mimg.alt = img.alt;
 $('#m-title').innerHTML = w.title; $('#m-title').classList.toggle('two', !!w.two);
 $('#m-rows').innerHTML = rows.map(([k, v, dy], i) =>
-  `<p class="abs row rv ${k}${k === 'maker' ? '' : ' t'}" style="top:${(dy * .8).toFixed(1)}px;--d:${(.12 + i * .07).toFixed(2)}s">${cjk(v)}</p>`).join('');
+  `<p class="abs row rv ${k} t" style="top:${(k === 'maker' ? 5 : dy * .8).toFixed(1)}px;--d:${(.12 + i * .07).toFixed(2)}s">${cjk(v)}</p>`).join('');
 const mchat = $('#m-chat'); mchat.innerHTML = cjk(w.text); mchat.style.setProperty('--d', '.5s');
 chat.style.top = w.c[0] + 'px'; chat.style.width = w.c[1] + 'px'; chat.style.setProperty('--d', '.5s');
 

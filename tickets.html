@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Tickets — Rules of the Square</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chiron+Sung+HK&family=Old+Standard+TT&family=Source+Serif+4:opsz,wght@8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css?v=9">
+<style>
+/* Figma "Tickets" — Web Desktop (1440 × 1100) and Web Mobile (393 × 1304) */
+.tk .dy{font-family:var(--dy);line-height:1;white-space:nowrap}
+.tk .grey{color:var(--grey)}
+
+/* ---------- desktop ---------- */
+#canvas{height:1100px}
+#title{left:120px;top:180px;font-size:48px}
+#intro{left:120px;top:261px;width:600px}
+
+/* a ticket: four corner squares, four 1px edges, then the contents */
+.card{position:absolute;--sq:10px}
+#canvas .card{top:360px;width:380px;height:360px;--w:380px;--h:360px}
+.card .e{position:absolute;background:#000;transition:transform .7s var(--ease)}
+.card .et{left:0;top:0;width:100%;height:1px;transform:scaleX(0)}
+.card .eb{left:0;bottom:0;width:100%;height:1px;transform:scaleX(0)}
+.card .el{left:0;top:0;width:1px;height:100%;transform:scaleY(0)}
+.card .er{right:0;top:0;width:1px;height:100%;transform:scaleY(0)}
+.card.drawn .e{transform:none}
+.card .sq{width:var(--sq);height:var(--sq);z-index:1;opacity:0;
+  transition:opacity .35s var(--ease),transform .8s var(--ease)}
+.card .c1{left:calc(.5px - var(--sq)/2);top:calc(.5px - var(--sq)/2);transform:translate(calc(var(--w)/2),calc(var(--h)/2))}
+.card .c2{right:calc(.5px - var(--sq)/2);top:calc(.5px - var(--sq)/2);transform:translate(calc(var(--w)/-2),calc(var(--h)/2))}
+.card .c3{left:calc(.5px - var(--sq)/2);bottom:calc(.5px - var(--sq)/2);transform:translate(calc(var(--w)/2),calc(var(--h)/-2))}
+.card .c4{right:calc(.5px - var(--sq)/2);bottom:calc(.5px - var(--sq)/2);transform:translate(calc(var(--w)/-2),calc(var(--h)/-2))}
+.card.on .sq{opacity:1}
+.card.open .sq{transform:none}
+
+#canvas .name{position:absolute;left:41px;top:41px;font-size:32px;letter-spacing:-.02em}
+#canvas .who{position:absolute;left:41px;top:97px;width:300px}
+#canvas .price{position:absolute;left:41px;bottom:37px;font-size:64px;letter-spacing:-.02em}
+
+/* quantity: − n + */
+.qty{position:absolute;display:flex;align-items:center}
+#canvas .qty{right:41px;bottom:49px;gap:18px}
+.qty button{position:relative;border:1px solid #000;transition:background-color .25s var(--ease),color .25s var(--ease),opacity .25s var(--ease)}
+#canvas .qty button{width:36px;height:36px}
+.qty button::before,.qty button::after{content:'';position:absolute;left:50%;top:50%;width:48%;height:1px;background:currentColor;transform:translate(-50%,-50%)}
+.qty button.plus::after{transform:translate(-50%,-50%) rotate(90deg)}
+.qty button:hover:not(:disabled){background:#000;color:#fff}
+.qty button:disabled{opacity:.25;cursor:default}
+.qty .n{text-align:center}
+#canvas .qty .n{width:20px;font-size:24px}
+
+/* order row */
+.rule{position:absolute;height:1px;background:#000;transform:scaleX(0);transform-origin:0 0;transition:transform .9s var(--ease)}
+.rule.in{transform:none}
+#canvas .rule{left:120px;top:780px;width:1200px}
+#date-label{left:120px;top:812px}
+.pick{position:absolute;display:flex;align-items:center;cursor:pointer}
+.pick svg{display:block;transition:transform .4s var(--ease)}
+.pick[aria-expanded="true"] svg{transform:rotate(180deg)}
+#canvas .pick{left:120px;top:846px;gap:16px;font-size:24px}
+#total-label{left:740px;top:812px}
+#canvas .total{left:740px;top:836px;font-size:48px}
+.buy{position:absolute;background:#000;color:#f5f5f5;display:flex;align-items:center;justify-content:center;transition:opacity .4s var(--ease)}
+.buy:hover{opacity:.8}
+#canvas .buy{left:1060px;top:812px;width:260px;height:72px;font-size:24px}
+#note{left:120px;top:932px;font-size:16px}
+
+/* calendar: opens above the date picker */
+.cal{position:absolute;z-index:20;background:#fff;border:1px solid #000;
+  opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .3s var(--ease),transform .3s var(--ease),visibility 0s .3s}
+.cal.open{opacity:1;visibility:visible;transform:none;transition:opacity .3s var(--ease),transform .3s var(--ease)}
+#canvas .cal{left:120px;bottom:270px;width:336px;padding:24px}
+.cal .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.cal .month{font-size:24px}
+.cal .arrows{display:flex;gap:6px}
+.cal .arrows button{width:28px;height:28px;display:flex;align-items:center;justify-content:center;transition:opacity .3s var(--ease)}
+.cal .arrows button:disabled{opacity:.2;cursor:default}
+.cal .grid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:4px}
+.cal .wd{font-family:var(--serif);font-size:14px;color:var(--grey);text-align:center;padding-bottom:8px}
+.cal .day{height:38px;font-family:var(--dy);font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;transition:background-color .2s var(--ease),color .2s var(--ease)}
+.cal .day:disabled{color:#c9c9c9;cursor:default}
+.cal .day:not(:disabled):hover{background:#f1f1f1}
+.cal .day.sel,.cal .day.sel:hover{background:#000;color:#fff}
+
+/* ---------- phone ---------- */
+#m{--fg:0px}
+#m .stage{position:relative;height:1271.2px}
+#m-title{left:24px;top:116px;font-size:28.8px}
+#m-intro{left:24px;top:156.4px;width:345px;font-size:16px}
+#m .card{left:24px;width:345px;height:196px;--w:345px;--h:196px;--sq:7.5px}
+#m .name{position:absolute;left:24px;top:24px;font-size:24px;letter-spacing:-.02em}
+#m .who{position:absolute;left:24px;top:66px;font-size:16px}
+#m .price{position:absolute;left:24px;top:124px;font-size:48px;letter-spacing:-.02em}
+#m .qty{left:204.8px;top:137.6px;gap:16.2px}
+#m .qty button{width:32.4px;height:32.4px}
+#m .qty .n{width:18px;font-size:21.6px}
+#m .rule{left:24px;top:932.4px;width:345px}
+#m-date-label{left:24px;top:956.4px;font-size:16px}
+#m-total-label{left:236px;top:956.4px;font-size:16px}
+#m .pick{left:24px;top:984.4px;gap:12px;font-size:18px}
+#m .total{left:236px;top:982.4px;font-size:28.8px}
+#m .buy{left:24px;top:1045.2px;width:345px;height:56px;font-size:18px}
+#m-note{left:24px;top:1121.2px;width:345px;font-size:12px}
+#m .cal{left:24px;bottom:298.8px;width:345px;padding:20px}
+</style>
+</head>
+<body class="tk">
+<script src="common.js?v=9"></script>
+
+<main id="canvas" class="canvas" data-view="d">
+  <h1 id="title" class="abs dy rv">Tickets</h1>
+  <p id="intro" class="abs body rv" style="--d:.1s">One ticket covers the whole exhibition, March&nbsp;12–May&nbsp;15,<br>at 97 Kenmare Street, Soho, New York. Choose your tickets below.</p>
+  <div class="cards"></div>
+  <i class="rule"></i>
+  <p id="date-label" class="abs body rv">Visit date</p>
+  <button class="pick dy rv" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="label">Choose a date</span>
+    <svg width="15" height="8.5" viewBox="0 0 15 8.5" aria-hidden="true"><polyline points="0.7,0.7 7.5,7.5 14.3,0.7" fill="none" stroke="#000" stroke-width="1.4"/></svg></button>
+  <div class="cal" role="dialog" aria-label="Choose a visit date"></div>
+  <p id="total-label" class="abs body grey rv">Total</p>
+  <p class="total abs dy rv" aria-live="polite">$0</p>
+  <button class="buy dy rv" type="button">Buy tickets</button>
+  <p id="note" class="abs body grey rv">Free tickets still need to be booked. Please bring a valid ID for Student and Senior tickets.</p>
+</main>
+
+<main id="m" class="mcanvas" data-view="m">
+  <div class="stage">
+    <h1 id="m-title" class="abs dy rv">Tickets</h1>
+    <p id="m-intro" class="abs body rv" style="--d:.1s">One ticket covers the whole exhibition, March&nbsp;12–May&nbsp;15, at 97 Kenmare Street, Soho, New York. Choose your tickets below.</p>
+    <div class="cards"></div>
+    <i class="rule"></i>
+    <p id="m-date-label" class="abs body rv">Visit date</p>
+    <button class="pick dy rv" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="label">Choose a date</span>
+      <svg width="11.25" height="6.375" viewBox="0 0 15 8.5" aria-hidden="true"><polyline points="0.7,0.7 7.5,7.5 14.3,0.7" fill="none" stroke="#000" stroke-width="1.6"/></svg></button>
+    <div class="cal" role="dialog" aria-label="Choose a visit date"></div>
+    <p id="m-total-label" class="abs body grey rv">Total</p>
+    <p class="total abs dy rv" aria-live="polite">$0</p>
+    <button class="buy dy rv" type="button">Buy tickets</button>
+    <p id="m-note" class="abs body grey rv">Free tickets still need to be booked. Please bring a valid ID for Student and Senior tickets.</p>
+  </div>
+</main>
+
+<script>
+(() => {
+const { wait, reduce } = SQ;
+const TICKETS = [
+  { key: 'adult',   name: 'Adults',   who: 'Ages 18 to 64',                       price: 25 },
+  { key: 'student', name: 'Students', who: 'Full-time, with ID',                  price: 15 },
+  { key: 'free',    name: 'Free',     who: 'Seniors 65 and over<br>Visitors under 18', price: 0 },
+];
+const MAX = 10;
+const count = { adult: 0, student: 0, free: 0 };
+const views = [...document.querySelectorAll('[data-view]')];
+
+/* ---------- build the three tickets in both layouts ---------- */
+const X = [120, 530, 940], MY = [256.4, 476.4, 696.4];
+views.forEach(v => {
+  const phone = v.dataset.view === 'm';
+  v.querySelector('.cards').innerHTML = TICKETS.map((t, i) => `
+    <section class="card" data-key="${t.key}" style="${phone ? `top:${MY[i]}px` : `left:${X[i]}px`}" aria-label="${t.name} ticket, $${t.price}">
+      <i class="e et"></i><i class="e er"></i><i class="e eb"></i><i class="e el"></i>
+      <i class="sq c1"></i><i class="sq c2"></i><i class="sq c3"></i><i class="sq c4"></i>
+      <p class="name dy rv">${t.name}</p>
+      <p class="who body rv" style="--d:.08s">${t.who}</p>
+      <p class="price dy rv" style="--d:.16s">$${t.price}</p>
+      <div class="qty rv" style="--d:.22s">
+        <button class="minus" type="button" aria-label="One fewer ${t.name} ticket"></button>
+        <span class="n dy" aria-live="polite">0</span>
+        <button class="plus" type="button" aria-label="One more ${t.name} ticket"></button>
+      </div>
+    </section>`).join('');
+});
+
+/* ---------- quantities and total ---------- */
+const render = () => {
+  const total = TICKETS.reduce((s, t) => s + t.price * count[t.key], 0);
+  views.forEach(v => {
+    v.querySelectorAll('.card').forEach(c => {
+      const n = count[c.dataset.key];
+      c.querySelector('.n').textContent = n;
+      c.querySelector('.minus').disabled = n === 0;
+      c.querySelector('.plus').disabled = n === MAX;
+    });
+    v.querySelector('.total').textContent = '$' + total;
+  });
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('.qty button'); if (!b) return;
+  const k = b.closest('.card').dataset.key;
+  count[k] = Math.max(0, Math.min(MAX, count[k] + (b.classList.contains('plus') ? 1 : -1)));
+  render();
+});
+render();
+
+/* ---------- visit date: March 12 – May 15, 2027 ---------- */
+const YEAR = 2027, FIRST = new Date(YEAR, 2, 12), LAST = new Date(YEAR, 4, 15);
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+let shown = 2, chosen = null;                       // month on screen (0-based), chosen Date
+const same = (a, b) => a && b && a.getTime() === b.getTime();
+const chev = d => `<svg width="15" height="8.5" viewBox="0 0 15 8.5" style="transform:rotate(${d}deg)" aria-hidden="true"><polyline points="0.7,0.7 7.5,7.5 14.3,0.7" fill="none" stroke="#000" stroke-width="1.4"/></svg>`;
+const drawCal = cal => {
+  const start = new Date(YEAR, shown, 1), days = new Date(YEAR, shown + 1, 0).getDate();
+  let cells = 'SMTWTFS'.split('').map(d => `<span class="wd" aria-hidden="true">${d}</span>`).join('');
+  cells += '<span></span>'.repeat(start.getDay());
+  for (let d = 1; d <= days; d++) {
+    const date = new Date(YEAR, shown, d), off = date < FIRST || date > LAST;
+    cells += `<button class="day${same(date, chosen) ? ' sel' : ''}" type="button" data-d="${d}" ${off ? 'disabled' : ''}
+      aria-label="${DAYS[date.getDay()]}, ${MONTHS[shown]} ${d}"${same(date, chosen) ? ' aria-pressed="true"' : ''}>${d}</button>`;
+  }
+  cal.innerHTML = `<div class="top"><p class="month dy">${MONTHS[shown]} ${YEAR}</p>
+    <div class="arrows"><button class="prev" type="button" aria-label="Previous month" ${shown === 2 ? 'disabled' : ''}>${chev(90)}</button>
+    <button class="next" type="button" aria-label="Next month" ${shown === 4 ? 'disabled' : ''}>${chev(-90)}</button></div></div>
+    <div class="grid">${cells}</div>`;
+};
+const cals = views.map(v => ({ pick: v.querySelector('.pick'), cal: v.querySelector('.cal') }));
+const closeCal = () => cals.forEach(({ pick, cal }) => { cal.classList.remove('open'); pick.setAttribute('aria-expanded', 'false'); });
+cals.forEach(({ pick, cal }) => {
+  pick.addEventListener('click', e => {
+    e.stopPropagation();
+    const open = !cal.classList.contains('open');
+    closeCal();
+    if (open) { shown = chosen ? chosen.getMonth() : 2; drawCal(cal); cal.classList.add('open'); pick.setAttribute('aria-expanded', 'true'); }
+  });
+  cal.addEventListener('click', e => {
+    e.stopPropagation();
+    if (e.target.closest('.prev')) { shown = Math.max(2, shown - 1); return drawCal(cal); }
+    if (e.target.closest('.next')) { shown = Math.min(4, shown + 1); return drawCal(cal); }
+    const day = e.target.closest('.day'); if (!day || day.disabled) return;
+    chosen = new Date(YEAR, shown, +day.dataset.d);
+    const text = `${DAYS[chosen.getDay()]}, ${MONTHS[shown]} ${chosen.getDate()}`;
+    cals.forEach(c => c.pick.querySelector('.label').textContent = text);
+    closeCal();
+  });
+});
+document.addEventListener('click', closeCal);
+addEventListener('keydown', e => { if (e.key === 'Escape') closeCal(); });
+
+/* Buy tickets: this is an exhibition prototype, so the button does nothing */
+
+/* ---------- intro: title, then each ticket's squares slide out to its corners,
+   its lines draw between them and its contents fade in; then the order row ---------- */
+const all = () => document.querySelectorAll('.rv, .rule, .card').forEach(e => e.classList.add('in', 'on', 'open', 'drawn'));
+if (reduce) return all();
+(async () => {
+  await document.fonts.ready;
+  await wait(120);
+  views.forEach(v => ['h1', '[id$="intro"]'].forEach(s => v.querySelector(s).classList.add('in')));
+  await wait(300);
+  for (let i = 0; i < TICKETS.length; i++) {
+    const cs = views.map(v => v.querySelectorAll('.card')[i]);
+    (async () => {
+      cs.forEach(c => c.classList.add('on'));
+      await wait(320);
+      cs.forEach(c => c.classList.add('open'));
+      await wait(620);
+      cs.forEach(c => c.classList.add('drawn'));
+      await wait(380);
+      cs.forEach(c => c.querySelectorAll('.rv').forEach(e => e.classList.add('in')));
+    })();
+    await wait(180);
+  }
+  await wait(1250);
+  views.forEach(v => v.querySelector('.rule').classList.add('in'));
+  await wait(450);
+  views.forEach(v => v.querySelectorAll(':scope .rv:not(.in)').forEach((e, i) => { e.style.setProperty('--d', (i * .06).toFixed(2) + 's'); e.classList.add('in'); }));
+})();
+})();
+</script>
+</body>
+</html>

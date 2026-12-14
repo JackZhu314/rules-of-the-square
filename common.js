@@ -15,9 +15,11 @@ fit(); addEventListener('resize', fit);
 const page = location.pathname.split('/').pop() || 'index.html';
 
 /* ---------- header (same on every page) ---------- */
-const here = { 'index.html': 'Home', 'archive.html': 'Index', 'map.html': 'Map' }[page];
-const NAV = [['Home', 'index.html'], ['Index', 'archive.html'], ['Map', 'map.html']];
-const navLinks = cls => NAV.map(([n, h]) => `<a href="${h}" class="${cls}${n === here ? ' here' : ''}">${n}</a>`).join('');
+const here = { 'index.html': 'Home', 'archive.html': 'Index', 'map.html': 'Map', 'tickets.html': 'Tickets' }[page];
+// [label, page, left edge in the 1440 header (Figma component "Header")]
+const NAV = [['Home', 'index.html', 946], ['Index', 'archive.html', 1074.3], ['Map', 'map.html', 1199.7], ['Tickets', 'tickets.html', 1313]];
+const navLinks = cls => NAV.map(([n, h, x]) =>
+  `<a href="${h}" class="${cls}${n === here ? ' here' : ''}${n === 'Tickets' ? ' nav-tickets' : ''}" style="--x:${x}px">${n}</a>`).join('');
 const LOGO = `<img src="assets/logo.svg" alt="方" width="39.28" height="39.28" style="width:100%;height:100%">`;
 const FOOT = `<div class="foot"><a class="t" href="https://yicongjackzhu.com/" target="_blank" rel="noopener">Designed by Yicong (Jack) Zhu</a><span class="t">© 2026</span></div>`;
 document.write(`
