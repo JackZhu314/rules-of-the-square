@@ -40,7 +40,8 @@
 #m-art img{width:100%;height:100%;object-fit:cover}
 #m-title{margin:36px 0 0 24px;width:344px;font-family:var(--dy);font-size:28.8px;line-height:28.8px}
 #m-title.two{line-height:34.56px}
-#m-rows{position:relative;margin:32px 0 0 24px;height:144.2px}
+#m-rows{position:relative;margin:45.4px 0 0 24px;height:139px}   /* Figma: rows start 66px below the title top */
+#m-title.two + #m-rows{margin-top:51.9px}
 #m-rows .row{left:0;font-size:16px}
 #m-chat{margin:44px 0 0 24px;width:345px;font-family:var(--src);font-size:16px;line-height:22.7px}
 </style>
@@ -80,8 +81,9 @@ document.title = `${w.title.replace('<br>', ' ')} — Rules of the Square`;
 $('#art').style.height = w.h + 'px';
 const img = $('#art img'); img.src = `assets/works/${w.img}`; img.alt = w.title.replace('<br>', ' ');
 $('#title').innerHTML = w.title; $('#title').classList.toggle('two', !!w.two);
-// every line is cap-trimmed (the maker line too); the maker's capitals sit 7px below m, as before
-const rows = [['maker', w.maker, 7], ['date', w.date, 51.5], ['place', w.place, 90], ['medium', w.medium, 128.5], ['lang', w.lang, 167]];
+// five cap-trimmed lines spread evenly over 180px, like Figma's Tombstone (space between);
+// the phone copy uses its own 32px rhythm (Figma Web Mobile)
+const rows = [['maker', w.maker, 0, 0], ['date', w.date, 41.75, 32], ['place', w.place, 83.5, 64], ['medium', w.medium, 125.25, 96], ['lang', w.lang, 167, 128]];
 $('#rows').innerHTML = rows.map(([k, v, dy], i) =>
   `<p class="abs row rv ${k} t" style="top:${w.m + dy}px;--d:${(.12 + i * .07).toFixed(2)}s">${cjk(v)}</p>`).join('');
 const chat = $('#chat'); chat.innerHTML = cjk(w.text);
@@ -89,8 +91,8 @@ const chat = $('#chat'); chat.innerHTML = cjk(w.text);
 $('#m-art').style.height = (w.h * 345 / 384).toFixed(1) + 'px';
 const mimg = $('#m-art img'); mimg.src = img.src; mimg.alt = img.alt;
 $('#m-title').innerHTML = w.title; $('#m-title').classList.toggle('two', !!w.two);
-$('#m-rows').innerHTML = rows.map(([k, v, dy], i) =>
-  `<p class="abs row rv ${k} t" style="top:${(k === 'maker' ? 5 : dy * .8).toFixed(1)}px;--d:${(.12 + i * .07).toFixed(2)}s">${cjk(v)}</p>`).join('');
+$('#m-rows').innerHTML = rows.map(([k, v, , my], i) =>
+  `<p class="abs row rv ${k} t" style="top:${my}px;--d:${(.12 + i * .07).toFixed(2)}s">${cjk(v)}</p>`).join('');
 const mchat = $('#m-chat'); mchat.innerHTML = cjk(w.text); mchat.style.setProperty('--d', '.5s');
 chat.style.top = w.c[0] + 'px'; chat.style.width = w.c[1] + 'px'; chat.style.setProperty('--d', '.5s');
 

@@ -411,13 +411,14 @@ else {
    ====================================================== */
 // resting rect, enlarged rect (desktop Main coordinates), caption. Every rect sits exactly on the
 // 120 grid so a grown image meets its neighbours edge to edge; Fu and the jade seal use copies
-// trimmed of their thin white border. free: an object photographed on white (see soft blur below)
+// trimmed of their thin white border. free: an object on white, or fine lines (mi-zi-ge) that shimmer
+// under the edge-keeping blur on phones; these use the plain GPU blur instead (see soft blur below)
 const OBJECTS = [
   { src: 'skywell.png',         r: [120, 900, 120, 120], h: [120, 900, 240, 240], cap: ['天井', ' Skywell: An open courtyard that brings light, air and rain into the house.'] },
   { src: 'fu-trim.png',         r: [360, 900, 120, 120], h: [240, 900, 240, 240], cap: ['福', ' Fu square: A red square pasted on doors at Spring Festival for good fortune.'] },
   { src: 'seal-impression.png', r: [720, 900, 120, 120], h: [600, 900, 240, 240], cap: ['朱文印', ' Seal impression: A red stamp that signs or claims a painting or document.'] },
   { src: 'coin.png', free: 1,   r: [480,1020, 120, 120], h: [480, 900, 240, 240], cap: ['铜币', ' Coin: Qing-dynasty money, strung together through its square hole.'] },
-  { src: 'mizige.png',          r: [360,1140, 120, 120], h: [240,1020, 240, 240], cap: ['米字格', ' Mi-zi-ge grid: A practice grid for balancing a character inside the square.'] },
+  { src: 'mizige.png', free: 1, r: [360,1140, 120, 120], h: [240,1020, 240, 240], cap: ['米字格', ' Mi-zi-ge grid: A practice grid for balancing a character inside the square.'] },
   { src: 'movable-type.png',    r: [720,1140, 120, 120], h: [600,1020, 240, 240], cap: ['活字', ' Movable type: A single character block that printers arranged, inked and reused.'] },
   { src: 'jade-seal-trim.png',  r: [600,1260, 120, 120], h: [480,1140, 240, 240], cap: ['玉印', ' Jade seal: A personal seal with a carved beast handle, used to sign one’s name.'] },
   { src: 'jade-beast.png', free: 1, r: [120,1260, 120, 120], h: [120,1140, 240, 240], cap: ['玉玺', ' Jade imperial seal: The emperor’s seal, stamped on edicts as the mark of power.'] },
@@ -530,7 +531,10 @@ function makeGrid(cfg) {
       };
       raf = requestAnimationFrame(step);
     };
-    o.grow = () => { clearTimeout(o.t); o.el.classList.add('big'); box(o.el, o.h); soft('grow'); if (o.handle) place(o.away); };
+    // the grown image reaches 0.75px past its cell on every side, so where it meets a neighbour at a
+    // fractional pixel (scaled page, phone grid) it overlaps instead of leaving a hairline of white
+    const B = .75, big = [o.h[0] - B, o.h[1] - B, o.h[2] + 2 * B, o.h[3] + 2 * B];
+    o.grow = () => { clearTimeout(o.t); o.el.classList.add('big'); box(o.el, big); soft('grow'); if (o.handle) place(o.away); };
     o.shrink = () => { box(o.el, o.r); soft('shrink'); if (o.handle) place(o.home); o.t = setTimeout(() => o.el.classList.remove('big'), 600); };
   });
   if (!tap) {
